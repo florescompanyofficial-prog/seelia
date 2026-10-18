@@ -6,6 +6,10 @@ export interface CaregiverPreferences {
   reducedMotion: boolean;
   showCardText: boolean;
   choiceCount: 2 | 3 | 4;
+  onboardingCompleted: boolean;
+  simplifiedLearningMode: boolean;
+  largeLearningText: boolean;
+  playLearningPhrase: boolean;
 }
 
 export const defaultCaregiverPreferences: CaregiverPreferences = {
@@ -16,6 +20,10 @@ export const defaultCaregiverPreferences: CaregiverPreferences = {
   reducedMotion: false,
   showCardText: true,
   choiceCount: 3,
+  onboardingCompleted: false,
+  simplifiedLearningMode: false,
+  largeLearningText: false,
+  playLearningPhrase: false,
 };
 
 function isCaregiverPreferences(input: unknown): input is CaregiverPreferences {
@@ -32,7 +40,11 @@ function isCaregiverPreferences(input: unknown): input is CaregiverPreferences {
     && typeof value.autoReplayPrompts === 'boolean'
     && typeof value.reducedMotion === 'boolean'
     && typeof value.showCardText === 'boolean'
-    && (value.choiceCount === 2 || value.choiceCount === 3 || value.choiceCount === 4);
+    && (value.choiceCount === 2 || value.choiceCount === 3 || value.choiceCount === 4)
+    && typeof value.onboardingCompleted === 'boolean'
+    && typeof value.simplifiedLearningMode === 'boolean'
+    && typeof value.largeLearningText === 'boolean'
+    && typeof value.playLearningPhrase === 'boolean';
 }
 
 export function validateCaregiverPreferences(input: unknown): CaregiverPreferences {
@@ -48,5 +60,9 @@ export function validateCaregiverPreferences(input: unknown): CaregiverPreferenc
     reducedMotion: input.reducedMotion,
     showCardText: input.showCardText,
     choiceCount: input.choiceCount,
+    onboardingCompleted: input.onboardingCompleted,
+    simplifiedLearningMode: input.simplifiedLearningMode,
+    largeLearningText: input.largeLearningText,
+    playLearningPhrase: input.playLearningPhrase,
   };
 }

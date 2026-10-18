@@ -103,12 +103,13 @@ function SessionRow({ session }: { session: ActivitySession }) {
   const detail = session.activity_type === 'card_explorer'
     ? `${session.prompts_completed} ${session.prompts_completed === 1 ? 'card' : 'cards'} viewed`
     : `${session.prompts_completed} ${session.prompts_completed === 1 ? 'question' : 'questions'} completed`;
+  const collection = session.collection_name ?? (session.collection_id ? 'a collection' : null);
 
   return (
     <View style={styles.session}>
       <View style={styles.sessionCopy}>
         <Text style={styles.sessionTitle}>{title}</Text>
-        <Text style={styles.sessionDetail}>{detail}{session.completed ? ' · Completed' : ' · Paused'}</Text>
+        <Text style={styles.sessionDetail}>{detail}{collection ? ` · ${collection}` : ''}{session.completed ? ' · Completed' : ' · Paused'}</Text>
         <Text style={styles.sessionDate}>{dateText}</Text>
       </View>
     </View>

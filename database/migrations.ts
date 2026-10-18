@@ -56,6 +56,44 @@ export const migrations: readonly Migration[] = [
       ALTER TABLE learning_cards ADD COLUMN learning_phrase TEXT;
     `,
   },
+  {
+    version: 4,
+    sql: `
+      ALTER TABLE caregiver_preferences ADD COLUMN onboarding_completed INTEGER NOT NULL DEFAULT 0
+        CHECK (onboarding_completed IN (0, 1));
+      ALTER TABLE caregiver_preferences ADD COLUMN simplified_learning_mode INTEGER NOT NULL DEFAULT 0
+        CHECK (simplified_learning_mode IN (0, 1));
+      ALTER TABLE caregiver_preferences ADD COLUMN large_learning_text INTEGER NOT NULL DEFAULT 0
+        CHECK (large_learning_text IN (0, 1));
+      ALTER TABLE caregiver_preferences ADD COLUMN play_learning_phrase INTEGER NOT NULL DEFAULT 0
+        CHECK (play_learning_phrase IN (0, 1));
+    `,
+  },
+  {
+    version: 5,
+    sql: `
+      CREATE TABLE IF NOT EXISTS learning_collections (
+        id TEXT PRIMARY KEY NOT NULL,
+        name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 60),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS learning_collections_updated_at_idx
+        ON learning_collections (updated_at DESC, name COLLATE NOCASE);
+
+      CREATE TABLE IF NOT EXISTS collection_cards (
+        collection_id TEXT NOT NULL REFERENCES learning_collections(id) ON DELETE CASCADE,
+        card_id TEXT NOT NULL REFERENCES learning_cards(id) ON DELETE CASCADE,
+        added_at TEXT NOT NULL,
+        PRIMARY KEY (collection_id, card_id)
+      );
+      CREATE INDEX IF NOT EXISTS collection_cards_card_id_idx ON collection_cards (card_id);
+
+      ALTER TABLE activity_sessions ADD COLUMN collection_id TEXT;
+      CREATE INDEX IF NOT EXISTS activity_sessions_collection_id_idx
+        ON activity_sessions (collection_id, started_at DESC);
+    `,
+  },
 ];
 
 export const currentSchemaVersion = migrations[migrations.length - 1]?.version ?? 0;

@@ -101,6 +101,14 @@ export default function SettingsScreen() {
         body="Learning cards, preferences, and short activity summaries stay local. Simulated examples never analyze or upload photos. Live recognition is off. If added later, only a caregiver-selected photo and the minimum request details would go through Seelia's secure backend to an AI provider; its suggested name or description could be wrong and must be reviewed. Each photo would require separate permission, clear disclosure, and defined retention/deletion controls. No advertising or tracking SDKs are used."
       />
 
+      <Text style={styles.sectionTitle}>Caregiver tools</Text>
+      <View style={styles.panel}>
+        <Text style={styles.helper}>Learning information is shown separately from the child-facing activities.</Text>
+        <AppButton label="Open caregiver dashboard" variant="secondary" onPress={() => router.push('/dashboard')} />
+        <AppButton label="Manage learning collections" variant="secondary" onPress={() => router.push('/collections')} />
+        <AppButton label="Review welcome and first-card guide" variant="text" onPress={() => router.push('/onboarding')} />
+      </View>
+
       {loading ? <StateView kind="loading" title="Loading preferences" description="Reading settings saved on this device." /> : null}
       {error ? <StateView kind="error" title="Preferences unavailable" description={error} actionLabel="Try again" onAction={() => void refresh()} /> : null}
       {saveError ? <StateView kind="error" title="Settings could not be updated" description={saveError} /> : null}
@@ -169,6 +177,10 @@ export default function SettingsScreen() {
           ))}
         </View>
         <PreferenceSwitch title="Show card labels" detail="Keep words visible under picture choices and Explorer cards." value={preferences.showCardText} disabled={saving} onChange={(value) => void update({ showCardText: value })} />
+        <PreferenceSwitch title="Simplified learning mode" detail="Use two choices and reduce optional information in activities." value={preferences.simplifiedLearningMode} disabled={saving} onChange={(value) => void update({ simplifiedLearningMode: value })} />
+        <PreferenceSwitch title="Larger learning text" detail="Increase card names and answer-label text in child-facing activities." value={preferences.largeLearningText} disabled={saving} onChange={(value) => void update({ largeLearningText: value })} />
+        <PreferenceSwitch title="Speak learning phrases" detail="Add the saved caregiver-written phrase as an optional Explorer speech control." value={preferences.playLearningPhrase} disabled={saving} onChange={(value) => void update({ playLearningPhrase: value })} />
+        {preferences.simplifiedLearningMode ? <Text style={styles.helper}>Simplified learning mode temporarily uses two choices. Your preferred choice count is kept for when the mode is turned off.</Text> : null}
         <PreferenceSwitch title="Reduce motion" detail="Seelia uses no decorative motion in these activities." value={preferences.reducedMotion} disabled={saving} onChange={(value) => void update({ reducedMotion: value })} />
       </View>
 

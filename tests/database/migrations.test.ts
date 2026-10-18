@@ -35,7 +35,14 @@ describe('database migrations', () => {
     expect(statements[2]).not.toContain('CREATE TABLE IF NOT EXISTS learning_cards');
     expect(statements[3]).toBe('PRAGMA user_version = 2;');
     expect(statements[4]).toContain('ALTER TABLE learning_cards ADD COLUMN learning_phrase TEXT');
-    expect(statements[5]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
+    expect(statements[6]).toContain('ALTER TABLE caregiver_preferences ADD COLUMN onboarding_completed');
+    expect(statements[8]).toContain('CREATE TABLE IF NOT EXISTS learning_collections');
+    expect(statements[8]).toContain('CREATE TABLE IF NOT EXISTS collection_cards');
+    expect(statements[8]).toContain('REFERENCES learning_collections(id) ON DELETE CASCADE');
+    expect(statements[8]).toContain('REFERENCES learning_cards(id) ON DELETE CASCADE');
+    expect(statements[8]).toContain('PRIMARY KEY (collection_id, card_id)');
+    expect(statements[8]).toContain('ALTER TABLE activity_sessions ADD COLUMN collection_id TEXT');
+    expect(statements[9]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
   });
 
   it('does not rerun a migration already recorded by the database', async () => {
@@ -54,7 +61,9 @@ describe('database migrations', () => {
     expect(statements[0]).not.toMatch(/DROP TABLE|CREATE TABLE IF NOT EXISTS learning_cards/i);
     expect(statements[1]).toBe('PRAGMA user_version = 2;');
     expect(statements[2]).toContain('ALTER TABLE learning_cards ADD COLUMN learning_phrase TEXT');
-    expect(statements[3]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
+    expect(statements[4]).toContain('ALTER TABLE caregiver_preferences ADD COLUMN onboarding_completed');
+    expect(statements[6]).toContain('CREATE TABLE IF NOT EXISTS learning_collections');
+    expect(statements[7]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
   });
 
   it('upgrades v2 by adding the optional learning phrase without rewriting card data', async () => {
@@ -63,7 +72,9 @@ describe('database migrations', () => {
 
     expect(statements[0]).toContain('ALTER TABLE learning_cards ADD COLUMN learning_phrase TEXT');
     expect(statements[0]).not.toMatch(/DROP TABLE|UPDATE learning_cards/i);
-    expect(statements[1]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
+    expect(statements[2]).toContain('ALTER TABLE caregiver_preferences ADD COLUMN onboarding_completed');
+    expect(statements[4]).toContain('CREATE TABLE IF NOT EXISTS learning_collections');
+    expect(statements[5]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
   });
 
   it('rejects a database created by a newer app version', async () => {

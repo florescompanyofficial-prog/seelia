@@ -34,6 +34,7 @@ describe('approved suggestion card creation', () => {
       },
       async getAllAsync<T>() { return [] as T[]; },
       async getFirstAsync<T>() { return null as T | null; },
+      async withTransactionAsync(task) { await task(); },
     };
     const approved = acceptReviewedSuggestion({
       label: 'Cup',
@@ -66,6 +67,7 @@ describe('approved suggestion card creation', () => {
       runAsync,
       async getAllAsync<T>() { return [] as T[]; },
       async getFirstAsync<T>() { return null as T | null; },
+      async withTransactionAsync(task) { await task(); },
     };
     const approved = acceptReviewedSuggestion({ label: 'Cup' }, true);
 
@@ -98,6 +100,7 @@ describe('approved suggestion card creation', () => {
       async runAsync() { throw new Error('disk unavailable'); },
       async getAllAsync<T>() { return [] as T[]; },
       async getFirstAsync<T>() { return null as T | null; },
+      async withTransactionAsync(task) { await task(); },
     };
     const approved = acceptReviewedSuggestion({ label: 'Cup' }, true);
     await expect(createLearningCardFromApproval(database, approved, {

@@ -6,13 +6,21 @@ import type { ActivityInsights, ActivitySession, ActivityType } from '@/types/ac
 export async function startActivitySession(
   database: LearningCardDatabase,
   activityType: ActivityType,
+  collectionId: string | null = null,
 ): Promise<string> {
+  if (activityType !== 'card_explorer' && activityType !== 'listen_find') {
+    throw new Error('Activity type is invalid.');
+  }
+  if (collectionId !== null && (typeof collectionId !== 'string' || !collectionId.trim() || collectionId.length > 80)) {
+    throw new Error('Collection ID is invalid.');
+  }
   const id = Crypto.randomUUID();
   await database.runAsync(
-    'INSERT INTO activity_sessions (id, activity_type, started_at) VALUES (?, ?, ?)',
+    'INSERT INTO activity_sessions (id, activity_type, started_at, collection_id) VALUES (?, ?, ?, ?)',
     id,
     activityType,
     new Date().toISOString(),
+    collectionId,
   );
   return id;
 }
@@ -64,9 +72,12 @@ export async function getActivityInsights(database: LearningCardDatabase): Promi
        FROM activity_sessions`,
     ),
     database.getAllAsync<ActivitySession>(
-      `SELECT id, activity_type, started_at, ended_at, prompts_completed, correct_answers, completed
-       FROM activity_sessions
-       ORDER BY started_at DESC, id DESC
+      `SELECT session.id, session.activity_type, session.collection_id,
+              collection.name AS collection_name, session.started_at, session.ended_at,
+              session.prompts_completed, session.correct_answers, session.completed
+       FROM activity_sessions session
+       LEFT JOIN learning_collections collection ON collection.id = session.collection_id
+       ORDER BY session.started_at DESC, session.id DESC
        LIMIT 20`,
     ),
   ]);

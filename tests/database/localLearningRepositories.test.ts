@@ -23,6 +23,9 @@ function createDatabase() {
       if (sql.includes('FROM caregiver_preferences')) return null;
       return { completed_activities: 2, total_sessions: 3, cards_explored: 5 } as T;
     },
+    async withTransactionAsync(task) {
+      await task();
+    },
   };
   return { database, calls };
 }
@@ -35,7 +38,7 @@ describe('local preference and activity repositories', () => {
 
     expect(calls[0]?.sql).toContain('FROM caregiver_preferences WHERE id = 1');
     expect(calls[1]?.sql).toContain('ON CONFLICT(id) DO UPDATE');
-    expect(calls[1]?.params).toEqual(['en-US', 1.1, 0, 1, 0, 1, 3]);
+    expect(calls[1]?.params).toEqual(['en-US', 1.1, 0, 1, 0, 1, 3, 0, 0, 0, 0]);
     await expect(saveCaregiverPreferences(database, {
       ...defaultCaregiverPreferences,
       choiceCount: 5 as 2 | 3 | 4,
@@ -49,9 +52,12 @@ describe('local preference and activity repositories', () => {
     expect(id).toBeTruthy();
     expect(calls[0]?.sql).toContain('INSERT INTO activity_sessions');
     expect(calls[0]?.params[1]).toBe('listen_find');
+    const collectionId = await startActivitySession(database, 'listen_find', 'test-collection-id');
+    expect(calls[1]?.params).toEqual(['test-session-id', 'listen_find', expect.any(String), 'test-collection-id']);
     await finishActivitySession(database, id, { promptsCompleted: 3, correctAnswers: 3, completed: true });
-    expect(calls[1]?.sql).toContain('WHERE id = ? AND ended_at IS NULL');
-    expect(calls[1]?.params).toEqual([expect.any(String), 3, 3, 1, id]);
+    expect(calls[2]?.sql).toContain('WHERE id = ? AND ended_at IS NULL');
+    expect(calls[2]?.params).toEqual([expect.any(String), 3, 3, 1, id]);
+    expect(collectionId).toBe('test-session-id');
     await expect(finishActivitySession(database, id, { promptsCompleted: 1, correctAnswers: 2, completed: true })).rejects.toThrow();
   });
 
@@ -61,6 +67,7 @@ describe('local preference and activity repositories', () => {
     await clearActivityHistory(database);
 
     expect(insights).toMatchObject({ completedActivities: 2, totalSessions: 3, cardsExplored: 5, recentSessions: [] });
+    expect(calls[1]?.sql).toContain('LEFT JOIN learning_collections');
     expect(calls.at(-1)).toEqual({ sql: 'DELETE FROM activity_sessions', params: [] });
     expect(calls.some((call) => call.sql.includes('DELETE FROM learning_cards'))).toBe(false);
   });

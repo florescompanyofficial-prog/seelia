@@ -25,6 +25,7 @@ export function DatabaseProvider({ children }: PropsWithChildren) {
       let database: SQLiteDatabase | null = null;
       try {
         database = await openDatabaseAsync('seelia.db');
+        await database.execAsync('PRAGMA foreign_keys = ON;');
         await migrateDatabase(database);
         if (cancelled) {
           await database.closeAsync();

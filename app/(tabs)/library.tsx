@@ -38,6 +38,7 @@ export default function LibraryScreen() {
         title="Learning library"
         subtitle="Keep the people, places, and everyday objects your child knows close by."
       />
+      <AppButton label="Organize with collections" variant="secondary" onPress={() => router.push('/collections')} />
       <View style={styles.createCard}>
         <View style={styles.createIntro}>
           <View style={styles.plusMark} accessible={false}>
@@ -133,7 +134,7 @@ export default function LibraryScreen() {
               <StateView
                 kind="empty"
                 title="A space for familiar things"
-                description="Create a card with a photo and a word. Your cards stay on this device."
+                description="Start with one familiar object: add a photo, give it a simple name, and save it on this device. You can organize cards into collections later."
               />
             ) : (
               <StateView

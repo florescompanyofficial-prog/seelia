@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { StateView } from '@/components/ui/StateView';
 import { useDatabase } from '@/database/DatabaseProvider';
 import { finishActivitySession, startActivitySession } from '@/database/activityHistoryRepository';
+import { getCollectionById, getCollectionCards } from '@/database/collectionRepository';
 import { getLearningCards } from '@/database/learningCardRepository';
 import { useCaregiverPreferences } from '@/hooks/useCaregiverPreferences';
 import { colors } from '@/theme/colors';
@@ -16,6 +17,8 @@ import type { LearningCard } from '@/types/learningCard';
 
 export default function CardExplorerScreen() {
   const database = useDatabase();
+  const { collectionId: collectionParam } = useLocalSearchParams<{ collectionId?: string }>();
+  const collectionId = typeof collectionParam === 'string' ? collectionParam : null;
   const { preferences, loading: preferencesLoading } = useCaregiverPreferences();
   const [cards, setCards] = useState<LearningCard[]>([]);
   const [index, setIndex] = useState(0);
@@ -23,6 +26,7 @@ export default function CardExplorerScreen() {
   const [loading, setLoading] = useState(true);
   const [finished, setFinished] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [collectionName, setCollectionName] = useState<string | null>(null);
   const sessionId = useRef<string | null>(null);
   const finalized = useRef(false);
   const visitedCountRef = useRef(0);
@@ -31,11 +35,18 @@ export default function CardExplorerScreen() {
     let cancelled = false;
     async function load() {
       try {
-        const savedCards = await getLearningCards(database);
+        if (collectionId) {
+          const collection = await getCollectionById(database, collectionId);
+          if (!collection) throw new Error('This collection is no longer available.');
+          setCollectionName(collection.name);
+        }
+        const savedCards = collectionId
+          ? await getCollectionCards(database, collectionId)
+          : await getLearningCards(database);
         if (cancelled) return;
         setCards(savedCards);
         if (savedCards.length > 0) {
-          const newSessionId = await startActivitySession(database, 'card_explorer');
+          const newSessionId = await startActivitySession(database, 'card_explorer', collectionId);
           if (cancelled) {
             await finishActivitySession(database, newSessionId, {
               promptsCompleted: 0,
@@ -69,7 +80,7 @@ export default function CardExplorerScreen() {
         });
       }
     };
-  }, [database]);
+  }, [collectionId, database]);
 
   const finish = useCallback(async () => {
     const id = sessionId.current;
@@ -95,13 +106,13 @@ export default function CardExplorerScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Card Explorer' }} />
+      <Stack.Screen options={{ title: collectionName ? `Explore ${collectionName}` : 'Card Explorer' }} />
       <Screen>
-        <AppButton label="Back to activities" variant="text" onPress={() => router.back()} />
+        <AppButton label={collectionId ? 'Back to collection' : 'Back to activities'} variant="text" onPress={() => router.back()} />
         <ScreenHeader
           eyebrow="Explore together"
-          title="Card Explorer"
-          subtitle="Look through your saved cards and hear each word spoken aloud."
+          title={collectionName ? `Explore ${collectionName}` : 'Card Explorer'}
+          subtitle={collectionName ? 'Explore the cards in this collection and hear each word aloud.' : 'Look through your saved cards and hear each word spoken aloud.'}
         />
         {loading || preferencesLoading ? (
           <StateView kind="loading" title="Opening your cards" description="Loading your learning library." />
@@ -110,10 +121,10 @@ export default function CardExplorerScreen() {
         ) : cards.length === 0 ? (
           <StateView
             kind="empty"
-            title="Your library is ready when you are"
-            description="Add a learning card to explore it here."
-            actionLabel="Open library"
-            onAction={() => router.replace('/library')}
+            title={collectionId ? 'No cards in this collection yet' : 'Your library is ready when you are'}
+            description={collectionId ? 'Add cards to this collection to explore them here.' : 'Add a learning card to explore it here.'}
+            actionLabel={collectionId ? 'Back to collection' : 'Open library'}
+            onAction={() => collectionId ? router.back() : router.replace('/library')}
           />
         ) : finished ? (
           <StateView
@@ -137,9 +148,9 @@ export default function CardExplorerScreen() {
             )}
             {preferences.showCardText ? (
               <>
-                <Text style={styles.category}>{card.category}</Text>
-                <Text style={styles.label} accessibilityRole="header">{card.label}</Text>
-                {card.description ? <Text style={styles.description}>{card.description}</Text> : null}
+                {!preferences.simplifiedLearningMode ? <Text style={styles.category}>{card.category}</Text> : null}
+                <Text style={[styles.label, preferences.largeLearningText && styles.largeLabel]} accessibilityRole="header">{card.label}</Text>
+                {card.description && !preferences.simplifiedLearningMode ? <Text style={styles.description}>{card.description}</Text> : null}
               </>
             ) : (
               <Text style={styles.hiddenLabel}>Look at the picture and listen to the word.</Text>
@@ -154,6 +165,14 @@ export default function CardExplorerScreen() {
                 prominent
                 autoPlayOnTextChange={preferences.autoPlayAudio}
               />
+              {preferences.playLearningPhrase && card.learning_phrase ? (
+                <SpeechButton
+                  text={card.learning_phrase}
+                  language={preferences.speechLanguage}
+                  rate={preferences.speechRate}
+                  label="Hear your learning phrase"
+                />
+              ) : null}
               <View style={styles.navigation}>
                 <AppButton
                   label="Previous"
@@ -192,6 +211,7 @@ const styles = StyleSheet.create({
   photoSymbol: { color: colors.lavender, fontSize: 62 },
   category: { color: colors.tealDark, fontSize: 13, fontWeight: '700', marginTop: 18, textTransform: 'uppercase' },
   label: { color: colors.ink, fontSize: 30, fontWeight: '700', marginTop: 4 },
+  largeLabel: { fontSize: 38, lineHeight: 46 },
   description: { color: colors.secondaryInk, fontSize: 16, lineHeight: 24, marginTop: 8 },
   hiddenLabel: { color: colors.secondaryInk, fontSize: 15, lineHeight: 22, marginTop: 18, textAlign: 'center' },
   controls: { gap: 16, marginTop: 20 },

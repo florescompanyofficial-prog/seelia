@@ -45,6 +45,9 @@ function createDatabase() {
       calls.first.push({ sql, params });
       return { count: 1 } as T;
     },
+    async withTransactionAsync(task) {
+      await task();
+    },
   };
   return { database, calls };
 }

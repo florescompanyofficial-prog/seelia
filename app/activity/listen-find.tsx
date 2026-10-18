@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { SpeechButton } from '@/components/ui/SpeechButton';
 import { StateView } from '@/components/ui/StateView';
 import { useDatabase } from '@/database/DatabaseProvider';
 import { finishActivitySession, startActivitySession } from '@/database/activityHistoryRepository';
+import { getCollectionById, getCollectionCards } from '@/database/collectionRepository';
 import { getLearningCards } from '@/database/learningCardRepository';
 import { useCaregiverPreferences } from '@/hooks/useCaregiverPreferences';
 import { evaluateListenFindAnswer, generateListenFindQuestion, type ListenFindQuestion } from '@/services/listenFindGame';
@@ -19,6 +20,8 @@ const ROUND_COUNT = 5;
 
 export default function ListenFindScreen() {
   const database = useDatabase();
+  const { collectionId: collectionParam } = useLocalSearchParams<{ collectionId?: string }>();
+  const collectionId = typeof collectionParam === 'string' ? collectionParam : null;
   const { preferences, loading: preferencesLoading } = useCaregiverPreferences();
   const [cards, setCards] = useState<LearningCard[]>([]);
   const [question, setQuestion] = useState<ListenFindQuestion | null>(null);
@@ -30,6 +33,7 @@ export default function ListenFindScreen() {
   const [loading, setLoading] = useState(true);
   const [finished, setFinished] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [collectionName, setCollectionName] = useState<string | null>(null);
   const recentTargets = useRef<string[]>([]);
   const sessionId = useRef<string | null>(null);
   const finalized = useRef(false);
@@ -40,13 +44,21 @@ export default function ListenFindScreen() {
     let cancelled = false;
     async function initialize() {
       try {
-        const savedCards = await getLearningCards(database);
+        if (collectionId) {
+          const collection = await getCollectionById(database, collectionId);
+          if (!collection) throw new Error('This collection is no longer available.');
+          setCollectionName(collection.name);
+        }
+        const savedCards = collectionId
+          ? await getCollectionCards(database, collectionId)
+          : await getLearningCards(database);
         if (cancelled) return;
         setCards(savedCards);
         if (savedCards.length >= 2) {
-          const firstQuestion = generateListenFindQuestion(savedCards, preferences.choiceCount);
+          const choiceCount = preferences.simplifiedLearningMode ? 2 : preferences.choiceCount;
+          const firstQuestion = generateListenFindQuestion(savedCards, choiceCount);
           recentTargets.current = [firstQuestion.target.id];
-          const id = await startActivitySession(database, 'listen_find');
+          const id = await startActivitySession(database, 'listen_find', collectionId);
           if (cancelled) {
             await finishActivitySession(database, id, {
               promptsCompleted: 0,
@@ -79,7 +91,7 @@ export default function ListenFindScreen() {
         });
       }
     };
-  }, [database, preferences.choiceCount, preferencesLoading]);
+  }, [collectionId, database, preferences.choiceCount, preferences.simplifiedLearningMode, preferencesLoading]);
 
   async function finalize(completed: boolean) {
     const id = sessionId.current;
@@ -125,7 +137,8 @@ export default function ListenFindScreen() {
       return;
     }
     try {
-      const next = generateListenFindQuestion(cards, preferences.choiceCount, recentTargets.current);
+      const choiceCount = preferences.simplifiedLearningMode ? 2 : preferences.choiceCount;
+      const next = generateListenFindQuestion(cards, choiceCount, recentTargets.current);
       recentTargets.current = [...recentTargets.current, next.target.id].slice(-2);
       setQuestion(next);
       setQuestionNumber((number) => number + 1);
@@ -142,11 +155,11 @@ export default function ListenFindScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Listen & Find' }} />
+      <Stack.Screen options={{ title: collectionName ? `${collectionName}: Listen & Find` : 'Listen & Find' }} />
       <Screen>
-        <AppButton label="Back to activities" variant="text" onPress={() => router.back()} />
+        <AppButton label={collectionId ? 'Back to collection' : 'Back to activities'} variant="text" onPress={() => router.back()} />
         <ScreenHeader
-          eyebrow="Listen & Find"
+          eyebrow={collectionName ? `From ${collectionName}` : 'Listen & Find'}
           title="Which one?"
           subtitle="Listen to the word, then choose the matching card. Take your time."
         />
@@ -158,9 +171,9 @@ export default function ListenFindScreen() {
           <StateView
             kind="empty"
             title="Add a few cards first"
-            description="Listen & Find needs at least two learning cards to offer a choice."
-            actionLabel="Open library"
-            onAction={() => router.replace('/library')}
+            description={collectionId ? 'This collection needs at least two cards to offer a choice.' : 'Listen & Find needs at least two learning cards to offer a choice.'}
+            actionLabel={collectionId ? 'Back to collection' : 'Open library'}
+            onAction={() => collectionId ? router.back() : router.replace('/library')}
           />
         ) : finished ? (
           <StateView
@@ -213,7 +226,9 @@ export default function ListenFindScreen() {
                     ) : (
                       <View style={styles.noImage} accessible={false}><Text style={styles.noImageMark}>✦</Text></View>
                     )}
-                    {needsTextFallback(choice) ? <Text style={styles.choiceLabel}>{choice.label}</Text> : null}
+                    {needsTextFallback(choice) ? (
+                      <Text style={[styles.choiceLabel, preferences.largeLearningText && styles.largeChoiceLabel]}>{choice.label}</Text>
+                    ) : null}
                   </Pressable>
                 );
               })}
@@ -259,6 +274,7 @@ const styles = StyleSheet.create({
   noImage: { alignItems: 'center', aspectRatio: 1, backgroundColor: colors.lavenderPale, borderRadius: 12, justifyContent: 'center', maxHeight: 145, width: '100%' },
   noImageMark: { color: colors.lavender, fontSize: 35 },
   choiceLabel: { color: colors.ink, fontSize: 15, fontWeight: '700', paddingTop: 8, textAlign: 'center' },
+  largeChoiceLabel: { fontSize: 19, lineHeight: 25 },
   feedback: { color: colors.secondaryInk, fontSize: 15, lineHeight: 22, marginVertical: 18, textAlign: 'center' },
   wrongFeedback: { color: colors.errorDark, fontWeight: '600' },
   correctFeedback: { color: colors.tealDark, fontWeight: '700' },

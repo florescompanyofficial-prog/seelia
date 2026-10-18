@@ -34,9 +34,15 @@ export default function ActivitiesScreen() {
         <AppButton label="Play Listen & Find" onPress={() => router.push('/activity/listen-find')} />
       </View>
 
+      <View style={styles.collectionCard}>
+        <Text style={styles.title}>Practice with a collection</Text>
+        <Text style={styles.description}>Choose a smaller group of familiar cards for a focused Explorer or Listen & Find session.</Text>
+        <AppButton label="Manage collections" variant="secondary" onPress={() => router.push('/collections')} />
+      </View>
+
       <InfoNotice
-        title="Play in your own way"
-        body="Activities are optional. A caregiver can support pointing, looking, gestures, or speech. Session summaries stay on this device."
+        title="Flexible, guided practice"
+        body="Activities are optional and untimed. Choose a collection to focus on a few familiar words; a caregiver can support pointing, looking, gestures, or speech."
       />
       <Text style={styles.footer}>No child profile or personal response details are stored in activity history.</Text>
     </Screen>
@@ -45,6 +51,7 @@ export default function ActivitiesScreen() {
 
 const styles = StyleSheet.create({
   activityCard: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 20, borderWidth: 1, gap: 11, marginBottom: 14, padding: 17 },
+  collectionCard: { backgroundColor: colors.lavenderPale, borderColor: colors.lavender, borderRadius: 20, borderWidth: 1, gap: 11, marginBottom: 14, padding: 17 },
   symbolBox: { alignItems: 'center', backgroundColor: colors.lavenderPale, borderRadius: 15, height: 46, justifyContent: 'center', width: 46 },
   mintBox: { backgroundColor: colors.tealPale },
   symbol: { color: colors.lavenderDark, fontSize: 19, fontWeight: '700' },
