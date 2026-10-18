@@ -30,7 +30,10 @@ describe('database migrations', () => {
 
     expect(statements[0]).toContain('CREATE TABLE IF NOT EXISTS learning_cards');
     expect(statements[0]).toContain('CREATE INDEX IF NOT EXISTS learning_cards_created_at_idx');
-    expect(statements[1]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
+    expect(statements[2]).toContain('CREATE TABLE IF NOT EXISTS caregiver_preferences');
+    expect(statements[2]).toContain('CREATE TABLE IF NOT EXISTS activity_sessions');
+    expect(statements[2]).not.toContain('CREATE TABLE IF NOT EXISTS learning_cards');
+    expect(statements[3]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
   });
 
   it('does not rerun a migration already recorded by the database', async () => {
@@ -38,6 +41,16 @@ describe('database migrations', () => {
     await migrateDatabase(database);
 
     expect(statements).toHaveLength(0);
+  });
+
+  it('upgrades v1 with additive tables and does not rewrite learning cards', async () => {
+    const { database, statements } = createMigrationDatabase(1);
+    await migrateDatabase(database);
+
+    expect(statements[0]).toContain('CREATE TABLE IF NOT EXISTS caregiver_preferences');
+    expect(statements[0]).toContain('CREATE TABLE IF NOT EXISTS activity_sessions');
+    expect(statements[0]).not.toMatch(/DROP TABLE|CREATE TABLE IF NOT EXISTS learning_cards/i);
+    expect(statements[1]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
   });
 
   it('rejects a database created by a newer app version', async () => {

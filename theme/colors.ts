@@ -19,4 +19,5 @@ export const colors = {
   peachPale: '#D8F0E8',
   sun: '#D8F0E8',
   errorPale: '#FAE9E7',
+  errorDark: '#9C342B',
 } as const;

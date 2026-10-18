@@ -9,13 +9,16 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { StateView } from '@/components/ui/StateView';
 import { useDatabase } from '@/database/DatabaseProvider';
 import { deleteLearningCard, getLearningCardById } from '@/database/learningCardRepository';
+import { useCaregiverPreferences } from '@/hooks/useCaregiverPreferences';
 import { deleteLearningCardImage } from '@/services/learningCardImages';
 import { colors } from '@/theme/colors';
 import type { LearningCard } from '@/types/learningCard';
+import { SpeechButton } from '@/components/ui/SpeechButton';
 
 export default function LearningCardDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const database = useDatabase();
+  const { preferences } = useCaregiverPreferences();
   const [card, setCard] = useState<LearningCard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -106,6 +109,15 @@ export default function LearningCardDetailScreen() {
               <ScreenHeader title={card.label} />
               {card.description ? <Text style={styles.description}>{card.description}</Text> : null}
             </View>
+            <View style={styles.speechButton}>
+              <SpeechButton
+                text={card.label}
+                language={preferences.speechLanguage}
+                rate={preferences.speechRate}
+                label="Hear this word"
+                prominent
+              />
+            </View>
             {error ? <StateView kind="error" title="Card update issue" description={error} /> : null}
             <AppButton
               label="Edit card"
@@ -135,6 +147,7 @@ const styles = StyleSheet.create({
   photoSymbol: { color: colors.lavender, fontSize: 42 },
   photoEmptyText: { color: colors.secondaryInk, fontSize: 14, marginTop: 6 },
   details: { marginTop: 20 },
+  speechButton: { marginBottom: 18 },
   category: { color: colors.tealDark, fontSize: 13, fontWeight: '700', marginBottom: 5, textTransform: 'uppercase' },
   description: { color: colors.secondaryInk, fontSize: 16, lineHeight: 24, marginTop: -10, marginBottom: 20 },
   deleteButton: { marginTop: 10, marginBottom: 18 },

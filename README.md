@@ -33,19 +33,21 @@ npm test
 - `app/` — Expo Router screens and bottom-tab navigation
 - `components/ui/` — shared accessible interface components
 - `theme/` — shared palette
-- `database/` — SQLite initialization, versioned migrations, and typed repository
-- `services/` — reserved for app-service orchestration; no network services are active
+- `database/` — SQLite initialization, versioned migrations, and typed repositories
+- `services/` — local photo, speech, and activity orchestration; no network services are active
 - `ai/` — provider-independent recognition request/response contracts
 - `hooks/` — database-backed screen state
 - `types/` — shared domain types
 - `tests/` — repository, migration, and AI contract tests; test-only mock service
 - `assets/` — app assets
 
-SQLite opens `seelia.db` locally and applies ordered, transactional migrations using SQLite's `user_version`. No new migration was needed: the existing schema already stores the label, category, description, and image URI used by cards. Camera/gallery selection copies chosen photos into the app's document storage; card metadata is stored in SQLite. Card creation, editing, and deletion are implemented. The Library supports local text search and category filtering. Text-to-speech and playable activities are not implemented.
+SQLite opens `seelia.db` locally and applies ordered, transactional migrations using SQLite's `user_version`. Migration v1 stores learning cards; v2 adds caregiver preferences and minimal activity-session summaries without changing card data. Camera/gallery selection copies chosen photos into the app's document storage; card metadata is stored in SQLite. Card creation, editing, and deletion are implemented. The Library supports local text search and category filtering.
 
-No child profile or health information is collected. Photos and cards stay on this device and are not sent to an AI service or uploaded. Deleting a card also removes its app-managed photo.
+Card Explorer and Listen & Find are playable with saved cards. Listen & Find needs at least two cards and records only completed prompt counts; it does not save individual wrong answers. Activity history and caregiver preferences can be cleared/changed locally without removing learning cards. Text-to-speech uses the device's installed voice services. Available languages and offline behavior differ by device, so an installed or offline voice is not guaranteed. Speech and navigation have not been verified on physical iOS or Android devices.
 
-Tests use a mocked SQLite executor; repository and migration behavior have not yet been exercised against a device's native SQLite runtime. Camera, photo picker, and persistent photo storage require physical-device verification.
+No child profile or health information is collected. Photos and cards stay on this device and are not sent to an AI service or uploaded. Deleting a card also removes its app-managed photo. Activity history contains only local session type, date, completion, and aggregate counts; clearing it does not delete cards or photos.
+
+Automated tests cover repositories, migration behavior, game-question rules, preferences, and mocked speech behavior. Database tests use a mocked SQLite executor; migrations and repositories have not been exercised against a device's native SQLite runtime. Camera, photo picker, persistent photo storage, device voices, and navigation require physical-device verification.
 
 ## AI and privacy boundary
 
