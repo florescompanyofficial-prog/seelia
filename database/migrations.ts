@@ -50,6 +50,12 @@ export const migrations: readonly Migration[] = [
         ON activity_sessions (started_at DESC);
     `,
   },
+  {
+    version: 3,
+    sql: `
+      ALTER TABLE learning_cards ADD COLUMN learning_phrase TEXT;
+    `,
+  },
 ];
 
 export const currentSchemaVersion = migrations[migrations.length - 1]?.version ?? 0;

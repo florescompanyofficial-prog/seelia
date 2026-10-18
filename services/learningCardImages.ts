@@ -37,6 +37,15 @@ export function storeLearningCardImage(
   return destination.uri;
 }
 
+export function isLocalLearningCardImageAvailable(uri: string): boolean {
+  if (!uri.trim() || !/^(file|content):\/\//i.test(uri)) return false;
+  try {
+    return new File(uri).exists;
+  } catch {
+    return false;
+  }
+}
+
 export function deleteLearningCardImage(uri: string | null): void {
   if (!uri) return;
   const appImagePrefix = `${imagesDirectory.uri.replace(/\/+$/, '')}/`;

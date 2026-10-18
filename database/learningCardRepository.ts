@@ -6,6 +6,7 @@ import type { CreateLearningCardInput, LearningCard, UpdateLearningCardInput } f
 const MAX_LABEL_LENGTH = 80;
 const MAX_CATEGORY_LENGTH = 50;
 const MAX_DESCRIPTION_LENGTH = 280;
+const MAX_LEARNING_PHRASE_LENGTH = 160;
 const MAX_IMAGE_URI_LENGTH = 2048;
 
 function validateText(value: string, name: string, maxLength: number): string {
@@ -29,6 +30,7 @@ function normalizeCreateInput(input: CreateLearningCardInput): UpdateLearningCar
       ? validateText(input.category, 'Category', MAX_CATEGORY_LENGTH)
       : 'Uncategorized',
     description: validateOptionalText(input.description, 'Description', MAX_DESCRIPTION_LENGTH),
+    learning_phrase: validateOptionalText(input.learning_phrase, 'Learning phrase', MAX_LEARNING_PHRASE_LENGTH),
     image_uri: validateOptionalText(input.image_uri, 'Image URI', MAX_IMAGE_URI_LENGTH),
   };
 }
@@ -54,12 +56,13 @@ export async function createLearningCard(
   };
 
   await database.runAsync(
-    `INSERT INTO learning_cards (id, label, category, description, image_uri, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO learning_cards (id, label, category, description, learning_phrase, image_uri, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     card.id,
     card.label,
     card.category,
     card.description,
+    card.learning_phrase,
     card.image_uri,
     card.created_at,
     card.updated_at,
@@ -69,7 +72,7 @@ export async function createLearningCard(
 
 export function getLearningCards(database: LearningCardDatabase): Promise<LearningCard[]> {
   return database.getAllAsync<LearningCard>(
-    `SELECT id, label, category, description, image_uri, created_at, updated_at
+    `SELECT id, label, category, description, learning_phrase, image_uri, created_at, updated_at
      FROM learning_cards ORDER BY created_at DESC, id DESC`,
   );
 }
@@ -80,7 +83,7 @@ export async function getLearningCardById(
 ): Promise<LearningCard | null> {
   const validatedId = validateText(id, 'Card ID', MAX_IMAGE_URI_LENGTH);
   return database.getFirstAsync<LearningCard>(
-    `SELECT id, label, category, description, image_uri, created_at, updated_at
+    `SELECT id, label, category, description, learning_phrase, image_uri, created_at, updated_at
      FROM learning_cards WHERE id = ?`,
     validatedId,
   );
@@ -95,11 +98,12 @@ export async function updateLearningCard(
   const normalized = normalizeCreateInput(input);
   const result = await database.runAsync(
     `UPDATE learning_cards
-     SET label = ?, category = ?, description = ?, image_uri = ?, updated_at = ?
+     SET label = ?, category = ?, description = ?, learning_phrase = ?, image_uri = ?, updated_at = ?
      WHERE id = ?`,
     normalized.label,
     normalized.category,
     normalized.description,
+    normalized.learning_phrase,
     normalized.image_uri,
     new Date().toISOString(),
     validatedId,
@@ -138,7 +142,7 @@ export async function getRecentLearningCards(
   }
 
   return database.getAllAsync<LearningCard>(
-    `SELECT id, label, category, description, image_uri, created_at, updated_at
+    `SELECT id, label, category, description, learning_phrase, image_uri, created_at, updated_at
      FROM learning_cards ORDER BY created_at DESC, id DESC LIMIT ?`,
     limit,
   );

@@ -108,6 +108,7 @@ export default function LearningCardDetailScreen() {
               <Text style={styles.category}>{card.category}</Text>
               <ScreenHeader title={card.label} />
               {card.description ? <Text style={styles.description}>{card.description}</Text> : null}
+              {card.learning_phrase ? <Text style={styles.learningPhrase}>{card.learning_phrase}</Text> : null}
             </View>
             <View style={styles.speechButton}>
               <SpeechButton
@@ -118,6 +119,16 @@ export default function LearningCardDetailScreen() {
                 prominent
               />
             </View>
+            {card.learning_phrase ? (
+              <View style={styles.speechButton}>
+                <SpeechButton
+                  text={card.learning_phrase}
+                  language={preferences.speechLanguage}
+                  rate={preferences.speechRate}
+                  label="Hear the learning phrase"
+                />
+              </View>
+            ) : null}
             {error ? <StateView kind="error" title="Card update issue" description={error} /> : null}
             <AppButton
               label="Edit card"
@@ -150,5 +161,6 @@ const styles = StyleSheet.create({
   speechButton: { marginBottom: 18 },
   category: { color: colors.tealDark, fontSize: 13, fontWeight: '700', marginBottom: 5, textTransform: 'uppercase' },
   description: { color: colors.secondaryInk, fontSize: 16, lineHeight: 24, marginTop: -10, marginBottom: 20 },
+  learningPhrase: { color: colors.ink, fontSize: 17, fontWeight: '600', lineHeight: 24, marginBottom: 16 },
   deleteButton: { marginTop: 10, marginBottom: 18 },
 });

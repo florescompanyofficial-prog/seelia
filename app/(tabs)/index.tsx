@@ -4,14 +4,17 @@ import { StyleSheet, Text, View } from 'react-native';
 import { AppButton } from '@/components/ui/AppButton';
 import { InfoNotice } from '@/components/ui/InfoNotice';
 import { LearningCardPreview } from '@/components/ui/LearningCardPreview';
+import { RecommendedLearning } from '@/components/ui/RecommendedLearning';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { StateView } from '@/components/ui/StateView';
 import { useLearningOverview } from '@/hooks/useLearningOverview';
+import { useLearningPlan } from '@/hooks/useLearningPlan';
 import { colors } from '@/theme/colors';
 
 export default function HomeScreen() {
   const { cardCount, categoryCount, recentCards, loading, error, refresh } = useLearningOverview();
+  const learningPlan = useLearningPlan();
 
   return (
     <Screen>
@@ -101,6 +104,13 @@ export default function HomeScreen() {
         </>
       )}
 
+      <RecommendedLearning
+        plan={learningPlan.plan}
+        loading={learningPlan.loading}
+        error={learningPlan.error}
+        onRetry={() => void learningPlan.refresh()}
+      />
+
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Getting started</Text>
         <View style={styles.stepRow}>
@@ -119,7 +129,7 @@ export default function HomeScreen() {
 
       <InfoNotice
         title="AI with caregiver choice"
-        body="AI-assisted object suggestions are planned, not active. No photos are uploaded and no AI service is contacted in this version."
+        body="Optional simulated examples are available for caregiver review. They do not analyze photos or upload images. Live recognition remains unavailable."
       />
     </Screen>
   );

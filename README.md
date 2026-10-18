@@ -34,24 +34,27 @@ npm test
 - `components/ui/` — shared accessible interface components
 - `theme/` — shared palette
 - `database/` — SQLite initialization, versioned migrations, and typed repositories
-- `services/` — local photo, speech, and activity orchestration; no network services are active
+- `services/` — local photo, speech, activities, and explainable recommendations; no network services are active
+- `ai/` — typed recognition boundary, deterministic mock, and caregiver-approved card creation
 - `ai/` — provider-independent recognition request/response contracts
 - `hooks/` — database-backed screen state
 - `types/` — shared domain types
 - `tests/` — repository, migration, and AI contract tests; test-only mock service
 - `assets/` — app assets
 
-SQLite opens `seelia.db` locally and applies ordered, transactional migrations using SQLite's `user_version`. Migration v1 stores learning cards; v2 adds caregiver preferences and minimal activity-session summaries without changing card data. Camera/gallery selection copies chosen photos into the app's document storage; card metadata is stored in SQLite. Card creation, editing, and deletion are implemented. The Library supports local text search and category filtering.
+SQLite opens `seelia.db` locally and applies ordered, transactional migrations using SQLite's `user_version`. Migration v1 stores learning cards; v2 adds caregiver preferences and minimal activity-session summaries; v3 adds the optional editable learning phrase while preserving existing card data. Camera/gallery selection copies chosen photos into the app's document storage; card metadata is stored in SQLite. Card creation, editing, and deletion are implemented. The Library supports local text search and category filtering.
 
-Card Explorer and Listen & Find are playable with saved cards. Listen & Find needs at least two cards and records only completed prompt counts; it does not save individual wrong answers. Activity history and caregiver preferences can be cleared/changed locally without removing learning cards. Text-to-speech uses the device's installed voice services. Available languages and offline behavior differ by device, so an installed or offline voice is not guaranteed. Speech and navigation have not been verified on physical iOS or Android devices.
+The caregiver can open an optional **simulated example** from the card form, acknowledge its limitations for that request, edit all proposed fields, preview speech, and explicitly approve a new local card. The selected photo reference is passed in in-memory app state, not in a URL or external request. The deterministic mock always returns a generic “Example object”; it does not inspect the selected image, infer an object, or upload image data. The usual manual card entry remains available. Live recognition is explicitly unavailable; no backend or provider credentials exist in this project.
+
+Card Explorer and Listen & Find are playable with saved cards. Listen & Find needs at least two cards and records only completed prompt counts; it does not save individual wrong answers. Activity history and caregiver preferences can be cleared/changed locally without removing learning cards. Home recommendations are deterministic and explainable, based on actual card dates/categories and aggregate local activity history; they do not identify per-card progress or profile a child. Text-to-speech uses the device's installed voice services. Available languages and offline behavior differ by device, so an installed or offline voice is not guaranteed. Speech and navigation have not been verified on physical iOS or Android devices.
 
 No child profile or health information is collected. Photos and cards stay on this device and are not sent to an AI service or uploaded. Deleting a card also removes its app-managed photo. Activity history contains only local session type, date, completion, and aggregate counts; clearing it does not delete cards or photos.
 
-Automated tests cover repositories, migration behavior, game-question rules, preferences, and mocked speech behavior. Database tests use a mocked SQLite executor; migrations and repositories have not been exercised against a device's native SQLite runtime. Camera, photo picker, persistent photo storage, device voices, and navigation require physical-device verification.
+Automated tests cover repositories, migration behavior, game-question rules, preferences, mocked speech behavior, the recognition contract, approval validation, card creation, and recommendation ranking. Database tests use a mocked SQLite executor; migrations and repositories have not been exercised against a device's native SQLite runtime. Camera, photo picker, persistent photo storage, device voices, and navigation require physical-device verification.
 
 ## AI and privacy boundary
 
-The app does not call an AI provider, request credentials, or upload images. Recognition is represented only by typed interfaces and consent/review helpers in `ai/recognition.ts`; the deterministic mock is under `tests/fixtures/` and is not imported by application code. A future recognition implementation should send requests only through a secure backend, require explicit caregiver action and disclosure before any image is transmitted, and require caregiver review before using suggested labels. Do not put provider keys in the app or EAS client environment.
+The app does not call an AI provider, request credentials, or upload images. The deterministic mock is explicitly marked simulated and imported only by the caregiver review flow. Live mode always returns unavailable. A future implementation must use an authenticated, rate-limited secure backend over TLS; validate request and response data; enforce an affirmative caregiver consent action for each photo; minimize retention and provide deletion controls; and keep all provider credentials server-side. The mobile app must never directly contact paid AI providers or embed API keys in client bundles or EAS public environment variables.
 
 Future product work must define caregiver consent, retention/deletion behavior, privacy disclosures, and appropriate child-safety and legal review before collecting or transmitting any information. This project makes no legal-compliance claim.
 

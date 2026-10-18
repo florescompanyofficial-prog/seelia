@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,14 +12,20 @@ import { colors } from '@/theme/colors';
 import { filterLearningCards } from '@/services/learningCardFilters';
 
 export default function LibraryScreen() {
+  const { category: requestedCategory } = useLocalSearchParams<{ category?: string }>();
   const { cards, loading, error, refresh } = useLearningCards();
   const [query, setQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [manuallySelectedCategory, setManuallySelectedCategory] = useState<string | null | undefined>(undefined);
 
   const categories = useMemo(
     () => [...new Set(cards.map((card) => card.category).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
     [cards],
   );
+  const selectedCategory = manuallySelectedCategory !== undefined
+    ? manuallySelectedCategory
+    : requestedCategory && categories.includes(requestedCategory)
+      ? requestedCategory
+      : null;
   const filteredCards = useMemo(
     () => filterLearningCards(cards, query, selectedCategory),
     [cards, query, selectedCategory],
@@ -84,14 +90,14 @@ export default function LibraryScreen() {
             <CategoryFilter
               label="All"
               selected={selectedCategory === null}
-              onPress={() => setSelectedCategory(null)}
+              onPress={() => setManuallySelectedCategory(null)}
             />
           }
           renderItem={({ item }) => (
             <CategoryFilter
               label={item}
               selected={selectedCategory === item}
-              onPress={() => setSelectedCategory(item)}
+              onPress={() => setManuallySelectedCategory(item)}
             />
           )}
           accessibilityLabel="Filter cards by category"
@@ -137,7 +143,7 @@ export default function LibraryScreen() {
                 actionLabel="Clear filters"
                 onAction={() => {
                   setQuery('');
-                  setSelectedCategory(null);
+                  setManuallySelectedCategory(null);
                 }}
               />
             )

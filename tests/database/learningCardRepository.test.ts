@@ -20,6 +20,7 @@ const card: LearningCard = {
   label: 'Cup',
   category: 'Kitchen',
   description: null,
+  learning_phrase: null,
   image_uri: null,
   created_at: '2026-01-01T00:00:00.000Z',
   updated_at: '2026-01-01T00:00:00.000Z',
@@ -54,11 +55,12 @@ describe('learning card repository', () => {
     const result = await createLearningCard(database, { label: ' Cup ', category: ' Kitchen ' });
 
     expect(result).toMatchObject({ id: 'test-card-id', label: 'Cup', category: 'Kitchen' });
-    expect(calls.run[0]?.sql).toContain('VALUES (?, ?, ?, ?, ?, ?, ?)');
+    expect(calls.run[0]?.sql).toContain('VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
     expect(calls.run[0]?.params).toEqual([
       'test-card-id',
       'Cup',
       'Kitchen',
+      null,
       null,
       null,
       expect.any(String),
@@ -71,6 +73,8 @@ describe('learning card repository', () => {
 
     await expect(createLearningCard(database, { label: '  ' })).rejects.toThrow('Label cannot be empty.');
     await expect(createLearningCard(database, { label: 'a'.repeat(81) })).rejects.toThrow('Label must be 80 characters or fewer.');
+    await expect(createLearningCard(database, { label: 'Cup', learning_phrase: 'x'.repeat(161) }))
+      .rejects.toThrow('Learning phrase must be 160 characters or fewer.');
     expect(calls.run).toHaveLength(0);
   });
 
@@ -90,6 +94,7 @@ describe('learning card repository', () => {
       label: 'Cup',
       category: 'Kitchen',
       description: 'A drinking cup.',
+      learning_phrase: null,
       image_uri: null,
     });
     const deleted = await deleteLearningCard(database, 'test-card-id');
@@ -101,6 +106,7 @@ describe('learning card repository', () => {
       'Cup',
       'Kitchen',
       'A drinking cup.',
+      null,
       null,
       expect.any(String),
       'test-card-id',

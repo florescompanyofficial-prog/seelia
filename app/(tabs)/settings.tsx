@@ -98,7 +98,7 @@ export default function SettingsScreen() {
 
       <InfoNotice
         title="Privacy & AI transparency"
-        body="Learning cards, preferences, and short activity summaries are stored locally. This version has no AI connection and does not upload photos or use advertising or tracking SDKs. Future AI features will require caregiver-controlled consent and clear disclosures."
+        body="Learning cards, preferences, and short activity summaries stay local. Simulated examples never analyze or upload photos. Live recognition is off. If added later, only a caregiver-selected photo and the minimum request details would go through Seelia's secure backend to an AI provider; its suggested name or description could be wrong and must be reviewed. Each photo would require separate permission, clear disclosure, and defined retention/deletion controls. No advertising or tracking SDKs are used."
       />
 
       {loading ? <StateView kind="loading" title="Loading preferences" description="Reading settings saved on this device." /> : null}

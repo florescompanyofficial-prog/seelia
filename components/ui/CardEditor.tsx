@@ -9,6 +9,7 @@ import { InfoNotice } from '@/components/ui/InfoNotice';
 import { Screen } from '@/components/ui/Screen';
 import { StateView } from '@/components/ui/StateView';
 import { useDatabase } from '@/database/DatabaseProvider';
+import { useSelectedPhoto } from '@/hooks/SelectedPhotoContext';
 import { createLearningCard, updateLearningCard } from '@/database/learningCardRepository';
 import { deleteLearningCardImage, storeLearningCardImage } from '@/services/learningCardImages';
 import { colors } from '@/theme/colors';
@@ -20,9 +21,11 @@ interface CardEditorProps {
 
 export function CardEditor({ existingCard }: CardEditorProps) {
   const database = useDatabase();
+  const { setSelectedPhoto } = useSelectedPhoto();
   const [label, setLabel] = useState(existingCard?.label ?? '');
   const [category, setCategory] = useState(existingCard?.category ?? '');
   const [description, setDescription] = useState(existingCard?.description ?? '');
+  const [learningPhrase, setLearningPhrase] = useState(existingCard?.learning_phrase ?? '');
   const [imageUri, setImageUri] = useState<string | null>(existingCard?.image_uri ?? null);
   const [pickedImage, setPickedImage] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [busy, setBusy] = useState(false);
@@ -79,6 +82,7 @@ export function CardEditor({ existingCard }: CardEditorProps) {
             label,
             category,
             description: description || null,
+            learning_phrase: learningPhrase || null,
             image_uri: savedImageUri,
           });
         } catch (cause) {
@@ -119,6 +123,7 @@ export function CardEditor({ existingCard }: CardEditorProps) {
             label,
             category,
             description: description || null,
+            learning_phrase: learningPhrase || null,
             image_uri: savedImageUri,
           });
         } catch (cause) {
@@ -189,6 +194,26 @@ export function CardEditor({ existingCard }: CardEditorProps) {
 
       <InfoNotice title="Private by default" body="Seelia saves your chosen photo locally. It is not sent to an AI service or uploaded." />
 
+      {!existingCard && imageUri ? (
+        <View style={styles.recognitionAction}>
+          <InfoNotice
+            title="Optional simulated suggestion"
+            body="The example suggestion does not analyze your photo. It stays on this device and never uploads your image."
+          />
+          <AppButton
+            label="Review a simulated suggestion"
+            variant="secondary"
+            disabled={busy}
+            onPress={() => {
+              if (!imageUri) return;
+              setSelectedPhoto({ uri: imageUri, mimeType: pickedImage?.mimeType ?? null });
+              router.push('/review');
+            }}
+            accessibilityHint="Opens an optional caregiver review; no photo is uploaded"
+          />
+        </View>
+      ) : null}
+
       {error ? (
         <StateView kind="error" title="Couldn't save this card" description={error} />
       ) : null}
@@ -236,6 +261,18 @@ export function CardEditor({ existingCard }: CardEditorProps) {
           value={description}
         />
 
+        <Text style={styles.fieldLabel}>Learning phrase (optional)</Text>
+        <TextInput
+          accessibilityLabel="Learning phrase, optional"
+          editable={!busy}
+          maxLength={160}
+          onChangeText={setLearningPhrase}
+          placeholder="For example, This is a cup."
+          placeholderTextColor={colors.muted}
+          style={styles.input}
+          value={learningPhrase}
+        />
+
         <AppButton
           label={busy ? 'Saving…' : existingCard ? 'Save changes' : 'Create learning card'}
           disabled={busy}
@@ -259,6 +296,7 @@ const styles = StyleSheet.create({
   photoSymbol: { color: colors.lavender, fontSize: 32, fontWeight: '400' },
   photoPrompt: { color: colors.secondaryInk, fontSize: 14 },
   photoActions: { flexDirection: 'row', gap: 10, marginTop: 12, marginBottom: 4 },
+  recognitionAction: { gap: 10, marginTop: 14 },
   removePhoto: { alignSelf: 'center', minHeight: 40, justifyContent: 'center', paddingHorizontal: 10 },
   removePhotoText: { color: colors.lavenderDark, fontSize: 13, fontWeight: '600' },
   fieldLabel: { color: colors.ink, fontSize: 14, fontWeight: '700', marginBottom: 7, marginTop: 16 },

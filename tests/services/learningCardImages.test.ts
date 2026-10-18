@@ -36,7 +36,11 @@ jest.mock('expo-file-system', () => {
   return { Directory, File, Paths: { document: { uri: 'file:///documents' } }, mockFiles };
 });
 
-import { deleteLearningCardImage, storeLearningCardImage } from '@/services/learningCardImages';
+import {
+  deleteLearningCardImage,
+  isLocalLearningCardImageAvailable,
+  storeLearningCardImage,
+} from '@/services/learningCardImages';
 
 const { mockFiles } = jest.requireMock<{ mockFiles: Set<string> }>('expo-file-system');
 
@@ -56,6 +60,14 @@ describe('learning card image storage', () => {
 
     deleteLearningCardImage(uri);
     expect(mockFiles.has(uri)).toBe(false);
+  });
+
+  it('checks local image availability without accepting remote image URLs', () => {
+    const uri = storeLearningCardImage('file:///picker/selected.jpg', '00000000-0000-4000-8000-000000000004', 'image/jpeg');
+
+    expect(isLocalLearningCardImageAvailable(uri)).toBe(true);
+    expect(isLocalLearningCardImageAvailable('file:///documents/missing.jpg')).toBe(false);
+    expect(isLocalLearningCardImageAvailable('https://example.com/photo.jpg')).toBe(false);
   });
 
   it('rejects empty source URIs and non-UUID photo identifiers', () => {

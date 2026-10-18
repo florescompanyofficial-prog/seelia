@@ -8,6 +8,7 @@ const cards: LearningCard[] = ['cup', 'ball', 'shoe', 'book'].map((label) => ({
   label,
   category: 'Everyday',
   description: null,
+  learning_phrase: null,
   image_uri: null,
   created_at: '2026-01-01T00:00:00.000Z',
   updated_at: '2026-01-01T00:00:00.000Z',
