@@ -1,0 +1,48 @@
+import { describe, expect, it } from '@jest/globals';
+
+import type { MigrationDatabase } from '@/database/databaseTypes';
+import { currentSchemaVersion, migrateDatabase } from '@/database/migrations';
+
+function createMigrationDatabase(initialVersion: number) {
+  let version = initialVersion;
+  const statements: string[] = [];
+  const database: MigrationDatabase = {
+    async execAsync(sql) {
+      statements.push(sql);
+      const versionMatch = sql.match(/PRAGMA user_version = (\d+)/);
+      if (versionMatch?.[1]) version = Number(versionMatch[1]);
+    },
+    async getFirstAsync<T>() {
+      return { user_version: version } as T;
+    },
+    async withTransactionAsync(task) {
+      await task();
+    },
+  };
+
+  return { database, statements };
+}
+
+describe('database migrations', () => {
+  it('applies the schema in a transaction and records its version', async () => {
+    const { database, statements } = createMigrationDatabase(0);
+    await migrateDatabase(database);
+
+    expect(statements[0]).toContain('CREATE TABLE IF NOT EXISTS learning_cards');
+    expect(statements[0]).toContain('CREATE INDEX IF NOT EXISTS learning_cards_created_at_idx');
+    expect(statements[1]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
+  });
+
+  it('does not rerun a migration already recorded by the database', async () => {
+    const { database, statements } = createMigrationDatabase(currentSchemaVersion);
+    await migrateDatabase(database);
+
+    expect(statements).toHaveLength(0);
+  });
+
+  it('rejects a database created by a newer app version', async () => {
+    const { database } = createMigrationDatabase(currentSchemaVersion + 1);
+
+    await expect(migrateDatabase(database)).rejects.toThrow('cannot open a newer Seelia database');
+  });
+});

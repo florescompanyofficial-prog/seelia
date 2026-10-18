@@ -1,0 +1,37 @@
+import { StyleSheet, Text, View } from 'react-native';
+
+import type { LearningCard } from '@/types/learningCard';
+import { colors } from '@/theme/colors';
+
+interface LearningCardPreviewProps {
+  card: LearningCard;
+}
+
+export function LearningCardPreview({ card }: LearningCardPreviewProps) {
+  return (
+    <View style={styles.card} accessible accessibilityLabel={`${card.label}, ${card.category}`}>
+      <View style={styles.imagePlaceholder}>
+        <Text style={styles.imageSymbol} accessible={false}>✦</Text>
+      </View>
+      <View style={styles.copy}>
+        <Text style={styles.label} numberOfLines={2}>{card.label}</Text>
+        <Text style={styles.category}>{card.category}</Text>
+        {card.description ? (
+          <Text style={styles.description} numberOfLines={2}>{card.description}</Text>
+        ) : null}
+      </View>
+      <Text style={styles.speakerNote} accessibilityLabel="Spoken audio coming later">Audio{'\n'}soon</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 18, borderWidth: 1, flexDirection: 'row', gap: 13, minHeight: 78, padding: 12 },
+  imagePlaceholder: { alignItems: 'center', backgroundColor: colors.peachPale, borderRadius: 14, height: 52, justifyContent: 'center', width: 52 },
+  imageSymbol: { color: colors.peachDark, fontSize: 22 },
+  copy: { flex: 1 },
+  label: { color: colors.ink, fontSize: 15, fontWeight: '700' },
+  category: { color: colors.tealDark, fontSize: 12, fontWeight: '600', marginTop: 3 },
+  description: { color: colors.secondaryInk, fontSize: 12, lineHeight: 17, marginTop: 3 },
+  speakerNote: { color: colors.muted, fontSize: 10, fontWeight: '600', lineHeight: 14, marginLeft: 4, textAlign: 'center' },
+});
