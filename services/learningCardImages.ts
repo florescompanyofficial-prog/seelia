@@ -50,7 +50,11 @@ export function deleteLearningCardImage(uri: string | null): void {
   if (!uri) return;
   const appImagePrefix = `${imagesDirectory.uri.replace(/\/+$/, '')}/`;
   if (!uri.startsWith(appImagePrefix)) return;
+  const managedName = uri.slice(appImagePrefix.length);
+  if (!/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}\.(jpg|jpeg|png|webp|heic|heif|img)$/i.test(managedName)) {
+    return;
+  }
 
-  const image = new File(uri);
+  const image = new File(imagesDirectory, managedName);
   if (image.exists) image.delete();
 }

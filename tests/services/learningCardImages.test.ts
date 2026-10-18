@@ -54,9 +54,13 @@ describe('learning card image storage', () => {
 
   it('deletes only images saved inside the Seelia-managed photo directory', () => {
     const uri = storeLearningCardImage('file:///picker/selected.jpg', '00000000-0000-4000-8000-000000000002', 'image/jpeg');
+    const traversalUri = 'file:///documents/learning-card-images/../important.jpg';
+    mockFiles.add(traversalUri);
 
     deleteLearningCardImage('file:///other-app/important.jpg');
+    deleteLearningCardImage(traversalUri);
     expect(mockFiles.has(uri)).toBe(true);
+    expect(mockFiles.has(traversalUri)).toBe(true);
 
     deleteLearningCardImage(uri);
     expect(mockFiles.has(uri)).toBe(false);

@@ -33,11 +33,20 @@ export function DatabaseProvider({ children }: PropsWithChildren) {
         }
         setState({ status: 'ready', database });
       } catch (cause) {
+        let message = cause instanceof Error ? cause.message : 'The local database could not be opened.';
+        if (database) {
+          try {
+            await database.closeAsync();
+          } catch (closeCause) {
+            const closeMessage = closeCause instanceof Error ? closeCause.message : 'Unknown connection cleanup error.';
+            message = `${message} The database connection could not be closed: ${closeMessage}`;
+            if (cancelled) {
+              console.error('Could not close SQLite after initialization was cancelled.', closeCause);
+            }
+          }
+        }
         if (!cancelled) {
-          setState({
-            status: 'error',
-            message: cause instanceof Error ? cause.message : 'The local database could not be opened.',
-          });
+          setState({ status: 'error', message });
         }
       }
     }
