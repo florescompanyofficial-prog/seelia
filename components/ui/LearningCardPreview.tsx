@@ -1,18 +1,29 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { LearningCard } from '@/types/learningCard';
 import { colors } from '@/theme/colors';
 
 interface LearningCardPreviewProps {
   card: LearningCard;
+  onPress?: () => void;
 }
 
-export function LearningCardPreview({ card }: LearningCardPreviewProps) {
+export function LearningCardPreview({ card, onPress }: LearningCardPreviewProps) {
   return (
-    <View style={styles.card} accessible accessibilityLabel={`${card.label}, ${card.category}`}>
-      <View style={styles.imagePlaceholder}>
-        <Text style={styles.imageSymbol} accessible={false}>✦</Text>
-      </View>
+    <Pressable
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={`${card.label}, ${card.category}${card.description ? `, ${card.description}` : ''}`}
+      accessibilityHint={onPress ? 'Opens this learning card' : undefined}
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, pressed && onPress ? styles.pressed : undefined]}
+    >
+      {card.image_uri ? (
+        <Image source={{ uri: card.image_uri }} style={styles.photo} accessibilityLabel={`Photo of ${card.label}`} />
+      ) : (
+        <View style={styles.imagePlaceholder}>
+          <Text style={styles.imageSymbol} accessible={false}>✦</Text>
+        </View>
+      )}
       <View style={styles.copy}>
         <Text style={styles.label} numberOfLines={2}>{card.label}</Text>
         <Text style={styles.category}>{card.category}</Text>
@@ -21,12 +32,13 @@ export function LearningCardPreview({ card }: LearningCardPreviewProps) {
         ) : null}
       </View>
       <Text style={styles.speakerNote} accessibilityLabel="Spoken audio coming later">Audio{'\n'}soon</Text>
-    </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 18, borderWidth: 1, flexDirection: 'row', gap: 13, minHeight: 78, padding: 12 },
+  photo: { backgroundColor: colors.lavenderPale, borderRadius: 14, height: 58, width: 58 },
   imagePlaceholder: { alignItems: 'center', backgroundColor: colors.peachPale, borderRadius: 14, height: 52, justifyContent: 'center', width: 52 },
   imageSymbol: { color: colors.peachDark, fontSize: 22 },
   copy: { flex: 1 },
@@ -34,4 +46,5 @@ const styles = StyleSheet.create({
   category: { color: colors.tealDark, fontSize: 12, fontWeight: '600', marginTop: 3 },
   description: { color: colors.secondaryInk, fontSize: 12, lineHeight: 17, marginTop: 3 },
   speakerNote: { color: colors.muted, fontSize: 10, fontWeight: '600', lineHeight: 14, marginLeft: 4, textAlign: 'center' },
+  pressed: { opacity: 0.8 },
 });

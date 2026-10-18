@@ -18,7 +18,7 @@ npm start
 Scan the QR code with Expo Go, or press `a` / `i` in the terminal for an available Android or iOS simulator. On Windows, Android development requires Android Studio and a configured emulator; local iOS builds require macOS. Native device behavior has not yet been verified on physical iOS or Android hardware.
 
 If PowerShell blocks the `npm.ps1` shim, use `npm.cmd install` and `npm.cmd start` instead. The same applies to the check commands below (for example, `npm.cmd test`).
-For a separately installed custom development build, start Metro with `npm run start:dev-client`.
+For a separately installed custom development build, start Metro with `npm.cmd run start:dev-client`.
 
 Useful checks:
 
@@ -41,9 +41,11 @@ npm test
 - `tests/` — repository, migration, and AI contract tests; test-only mock service
 - `assets/` — app assets
 
-SQLite opens `seelia.db` locally and applies ordered, transactional migrations using SQLite's `user_version`. No child profile or health information is collected. Cards are stored on the device. Card creation, image capture, text-to-speech, search, category browsing/management, and activities are not implemented yet.
+SQLite opens `seelia.db` locally and applies ordered, transactional migrations using SQLite's `user_version`. No new migration was needed: the existing schema already stores the label, category, description, and image URI used by cards. Camera/gallery selection copies chosen photos into the app's document storage; card metadata is stored in SQLite. Card creation, editing, and deletion are implemented. The Library supports local text search and category filtering. Text-to-speech and playable activities are not implemented.
 
-Tests use a mocked SQLite executor; migration and repository behavior have not yet been exercised against a device's native SQLite runtime.
+No child profile or health information is collected. Photos and cards stay on this device and are not sent to an AI service or uploaded. Deleting a card also removes its app-managed photo.
+
+Tests use a mocked SQLite executor; repository and migration behavior have not yet been exercised against a device's native SQLite runtime. Camera, photo picker, and persistent photo storage require physical-device verification.
 
 ## AI and privacy boundary
 

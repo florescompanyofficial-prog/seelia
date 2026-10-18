@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
@@ -80,14 +80,18 @@ export default function HomeScreen() {
                 </Link>
               </View>
               {recentCards.map((card) => (
-                <LearningCardPreview key={card.id} card={card} />
+                <LearningCardPreview
+                  key={card.id}
+                  card={card}
+                  onPress={() => router.push({ pathname: '/card/[id]', params: { id: card.id } })}
+                />
               ))}
             </View>
           ) : (
             <View style={styles.emptyCard}>
               <Text style={styles.emptyTitle}>Your first card starts here</Text>
               <Text style={styles.emptyText}>
-                When card creation is available, you can save familiar objects here for learning together.
+                Add a photo and a word for a familiar object to start your collection.
               </Text>
               <Link href="/library" asChild>
                 <AppButton label="Explore the library" accessibilityHint="Opens the learning library" />
@@ -105,7 +109,7 @@ export default function HomeScreen() {
         </View>
         <View style={styles.stepRow}>
           <Text style={styles.stepNumber}>2</Text>
-          <Text style={styles.stepText}>Create picture cards together when that feature is ready.</Text>
+          <Text style={styles.stepText}>Create a picture card from a familiar thing.</Text>
         </View>
         <View style={styles.stepRow}>
           <Text style={styles.stepNumber}>3</Text>

@@ -14,7 +14,7 @@
     "android": {
       "package": "com.seelia.learning",
       "adaptiveIcon": {
-        "backgroundColor": "#F0ECF8",
+        "backgroundColor": "#EEEAFE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -33,10 +33,18 @@
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#FBF9F5"
+          "backgroundColor": "#FAF9F6"
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Seelia uses photos you choose to create learning cards. Photos stay on this device.",
+          "cameraPermission": "Seelia uses the camera only when you choose to take a photo for a learning card.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -136,6 +136,7 @@ export async function getRecentLearningCards(
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
     throw new Error('Recent card limit must be an integer between 1 and 100.');
   }
+
   return database.getAllAsync<LearningCard>(
     `SELECT id, label, category, description, image_uri, created_at, updated_at
      FROM learning_cards ORDER BY created_at DESC, id DESC LIMIT ?`,
