@@ -9,18 +9,21 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { StateView } from '@/components/ui/StateView';
 import { useDatabase } from '@/database/DatabaseProvider';
 import { clearActivityHistory, getActivityInsights } from '@/database/activityHistoryRepository';
+import { deleteAllLocalLearningData } from '@/database/caregiverDataRepository';
 import { saveCaregiverPreferences } from '@/database/caregiverPreferencesRepository';
 import { getAvailableSpeechVoices } from '@/services/speechService';
 import { useCaregiverPreferences } from '@/hooks/useCaregiverPreferences';
 import { colors } from '@/theme/colors';
 import type { ActivityInsights } from '@/types/activity';
 import type { CaregiverPreferences } from '@/types/learningPreferences';
+import { defaultCaregiverPreferences } from '@/types/learningPreferences';
 
 export default function SettingsScreen() {
   const database = useDatabase();
   const { preferences, setPreferences, loading, error, refresh } = useCaregiverPreferences();
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [dataDeleteMessage, setDataDeleteMessage] = useState<string | null>(null);
   const [speechLanguages, setSpeechLanguages] = useState<string[]>([]);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [insights, setInsights] = useState<ActivityInsights | null>(null);
@@ -88,6 +91,49 @@ export default function SettingsScreen() {
     );
   }
 
+  function confirmResetPreferences() {
+    Alert.alert('Reset learning settings?', 'Speech and activity choices will return to their defaults. Your cards, photos, and activity history will stay on this device.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Reset settings',
+        onPress: () => void update({
+          ...defaultCaregiverPreferences,
+          onboardingCompleted: preferences.onboardingCompleted,
+        }),
+      },
+    ]);
+  }
+
+  function confirmDeleteAllLearningData() {
+    Alert.alert(
+      'Delete all learning data?',
+      'This permanently deletes every learning card, saved photo, collection, and activity summary on this device. Caregiver settings will remain.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete all learning data',
+          style: 'destructive',
+          onPress: () => {
+            setSaveError(null);
+            setDataDeleteMessage(null);
+            void deleteAllLocalLearningData(database)
+              .then(async ({ deletedCards, photoCleanupFailures }) => {
+                setInsights(await getActivityInsights(database));
+                if (photoCleanupFailures > 0) {
+                  setSaveError(`${deletedCards} cards were deleted, but ${photoCleanupFailures} saved photo file(s) could not be removed.`);
+                } else {
+                  setDataDeleteMessage(`Deleted ${deletedCards} learning ${deletedCards === 1 ? 'card' : 'cards'}, saved photos, collections, and activity summaries. Caregiver settings were kept.`);
+                }
+              })
+              .catch((cause: unknown) => {
+                setSaveError(cause instanceof Error ? cause.message : 'Learning data could not be deleted.');
+              });
+          },
+        },
+      ],
+    );
+  }
+
   return (
     <Screen>
       <ScreenHeader
@@ -97,9 +143,10 @@ export default function SettingsScreen() {
       />
 
       <InfoNotice
-        title="Privacy & AI transparency"
-        body="Learning cards, preferences, and short activity summaries stay local. Simulated examples never analyze or upload photos. Live recognition is off. If added later, only a caregiver-selected photo and the minimum request details would go through Seelia's secure backend to an AI provider; its suggested name or description could be wrong and must be reviewed. Each photo would require separate permission, clear disclosure, and defined retention/deletion controls. No advertising or tracking SDKs are used."
+        title="Private by default"
+        body="Cards and photos stay on this device. Recognition is simulated; photos are not analyzed or uploaded."
       />
+      <AppButton label="Read privacy & AI information" variant="text" onPress={() => router.push('/privacy')} />
 
       <Text style={styles.sectionTitle}>Caregiver tools</Text>
       <View style={styles.panel}>
@@ -107,11 +154,14 @@ export default function SettingsScreen() {
         <AppButton label="Open caregiver dashboard" variant="secondary" onPress={() => router.push('/dashboard')} />
         <AppButton label="Manage learning collections" variant="secondary" onPress={() => router.push('/collections')} />
         <AppButton label="Review welcome and first-card guide" variant="text" onPress={() => router.push('/onboarding')} />
+        <AppButton label="How Seelia works" variant="text" onPress={() => router.push('/help')} />
+        <AppButton label="Reset learning settings" variant="text" onPress={confirmResetPreferences} />
       </View>
 
       {loading ? <StateView kind="loading" title="Loading preferences" description="Reading settings saved on this device." /> : null}
       {error ? <StateView kind="error" title="Preferences unavailable" description={error} actionLabel="Try again" onAction={() => void refresh()} /> : null}
       {saveError ? <StateView kind="error" title="Settings could not be updated" description={saveError} /> : null}
+      {dataDeleteMessage ? <InfoNotice title="Learning data deleted" body={dataDeleteMessage} /> : null}
 
       <Text style={styles.sectionTitle}>Speech</Text>
       <View style={styles.panel}>
@@ -190,6 +240,7 @@ export default function SettingsScreen() {
         <Text style={styles.helper}>{insights?.cardsExplored ?? 0} card views in Card Explorer. Only brief session totals are retained.</Text>
         <AppButton label="View activity history" variant="secondary" onPress={() => router.push('/history')} />
         <AppButton label="Clear activity history" variant="text" onPress={confirmClearHistory} />
+        <AppButton label="Delete all learning data" variant="text" onPress={confirmDeleteAllLearningData} />
       </View>
 
       <Text style={styles.disclaimer}>

@@ -51,6 +51,8 @@ export async function createLearningCard(
   const card: LearningCard = {
     id: Crypto.randomUUID(),
     ...normalized,
+    is_favorite: 0,
+    last_practiced_at: null,
     created_at: now,
     updated_at: now,
   };
@@ -72,7 +74,8 @@ export async function createLearningCard(
 
 export function getLearningCards(database: LearningCardDatabase): Promise<LearningCard[]> {
   return database.getAllAsync<LearningCard>(
-    `SELECT id, label, category, description, learning_phrase, image_uri, created_at, updated_at
+    `SELECT id, label, category, description, learning_phrase, image_uri,
+            is_favorite, last_practiced_at, created_at, updated_at
      FROM learning_cards ORDER BY created_at DESC, id DESC`,
   );
 }
@@ -83,7 +86,8 @@ export async function getLearningCardById(
 ): Promise<LearningCard | null> {
   const validatedId = validateText(id, 'Card ID', MAX_IMAGE_URI_LENGTH);
   return database.getFirstAsync<LearningCard>(
-    `SELECT id, label, category, description, learning_phrase, image_uri, created_at, updated_at
+    `SELECT id, label, category, description, learning_phrase, image_uri,
+            is_favorite, last_practiced_at, created_at, updated_at
      FROM learning_cards WHERE id = ?`,
     validatedId,
   );
@@ -117,6 +121,35 @@ export async function deleteLearningCard(database: LearningCardDatabase, id: str
   return result.changes > 0;
 }
 
+export async function setLearningCardFavorite(
+  database: LearningCardDatabase,
+  id: string,
+  favorite: boolean,
+): Promise<boolean> {
+  const validatedId = validateText(id, 'Card ID', MAX_IMAGE_URI_LENGTH);
+  if (typeof favorite !== 'boolean') throw new Error('Favorite state is invalid.');
+  const result = await database.runAsync(
+    'UPDATE learning_cards SET is_favorite = ?, updated_at = ? WHERE id = ?',
+    Number(favorite),
+    new Date().toISOString(),
+    validatedId,
+  );
+  return result.changes > 0;
+}
+
+export async function markLearningCardPracticed(
+  database: LearningCardDatabase,
+  id: string,
+): Promise<boolean> {
+  const validatedId = validateText(id, 'Card ID', MAX_IMAGE_URI_LENGTH);
+  const result = await database.runAsync(
+    'UPDATE learning_cards SET last_practiced_at = ? WHERE id = ?',
+    new Date().toISOString(),
+    validatedId,
+  );
+  return result.changes > 0;
+}
+
 export async function countLearningCards(database: LearningCardDatabase): Promise<number> {
   const row = await database.getFirstAsync<{ count: number }>(
     'SELECT COUNT(*) AS count FROM learning_cards',
@@ -142,7 +175,8 @@ export async function getRecentLearningCards(
   }
 
   return database.getAllAsync<LearningCard>(
-    `SELECT id, label, category, description, learning_phrase, image_uri, created_at, updated_at
+    `SELECT id, label, category, description, learning_phrase, image_uri,
+            is_favorite, last_practiced_at, created_at, updated_at
      FROM learning_cards ORDER BY created_at DESC, id DESC LIMIT ?`,
     limit,
   );

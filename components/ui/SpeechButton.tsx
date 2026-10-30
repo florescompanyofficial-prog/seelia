@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useSpeech } from '@/hooks/useSpeech';
 import { colors } from '@/theme/colors';
+import { radii, touchTargets } from '@/theme/tokens';
 
 interface SpeechButtonProps {
   text: string;
@@ -71,7 +72,7 @@ export function SpeechButton({
 
 const styles = StyleSheet.create({
   wrapper: { alignItems: 'stretch' },
-  button: { alignItems: 'center', borderRadius: 17, flexDirection: 'row', gap: 10, justifyContent: 'center', minHeight: 54, paddingHorizontal: 20 },
+  button: { alignItems: 'center', borderRadius: radii.card, flexDirection: 'row', gap: 10, justifyContent: 'center', minHeight: touchTargets.prominent, paddingHorizontal: 20 },
   standard: { backgroundColor: colors.lavenderPale, borderColor: colors.lavender, borderWidth: 1 },
   prominent: { backgroundColor: colors.lavender },
   active: { backgroundColor: colors.lavenderDark },

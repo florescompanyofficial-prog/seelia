@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { radii, touchTargets, typography } from '@/theme/tokens';
 
 type ButtonVariant = 'primary' | 'secondary' | 'text' | 'icon';
 
@@ -42,12 +43,12 @@ export function AppButton({
 }
 
 const styles = StyleSheet.create({
-  button: { alignItems: 'center', borderRadius: 15, justifyContent: 'center', minHeight: 48, paddingHorizontal: 18 },
+  button: { alignItems: 'center', borderRadius: radii.control, justifyContent: 'center', minHeight: touchTargets.button, paddingHorizontal: 18 },
   primary: { backgroundColor: colors.lavender },
   secondary: { backgroundColor: colors.tealPale, borderColor: colors.teal, borderWidth: 1 },
-  text: { backgroundColor: 'transparent', minHeight: 44, paddingHorizontal: 8 },
-  icon: { backgroundColor: 'transparent', borderRadius: 16, height: 50, minHeight: 48, paddingHorizontal: 0, width: 50 },
-  label: { color: colors.white, fontSize: 14, fontWeight: '700', textAlign: 'center' },
+  text: { backgroundColor: 'transparent', minHeight: touchTargets.minimum, paddingHorizontal: 8 },
+  icon: { backgroundColor: 'transparent', borderRadius: radii.control, height: 50, minHeight: touchTargets.button, paddingHorizontal: 0, width: 50 },
+  label: { color: colors.white, fontSize: typography.button, fontWeight: '700', textAlign: 'center' },
   primaryLabel: { color: colors.white },
   secondaryLabel: { color: colors.tealDark },
   textLabel: { color: colors.lavenderDark },

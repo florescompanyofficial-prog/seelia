@@ -107,7 +107,8 @@ export function getCollectionCards(
   const collectionId = validateId(id, 'Collection');
   return database.getAllAsync<LearningCard>(
     `SELECT card.id, card.label, card.category, card.description, card.learning_phrase,
-            card.image_uri, card.created_at, card.updated_at
+            card.image_uri, card.is_favorite, card.last_practiced_at,
+            card.created_at, card.updated_at
      FROM collection_cards membership
      JOIN learning_cards card ON card.id = membership.card_id
      WHERE membership.collection_id = ?

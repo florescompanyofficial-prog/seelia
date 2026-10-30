@@ -2,6 +2,7 @@ import { SymbolView } from 'expo-symbols';
 import { Tabs } from 'expo-router';
 
 import { colors } from '@/theme/colors';
+import { spacing } from '@/theme/tokens';
 
 const tabIcons = {
   home: { ios: 'house.fill', android: 'home', web: 'home' },
@@ -20,8 +21,8 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          paddingTop: 6,
-          paddingBottom: 8,
+          paddingTop: spacing.xs,
+          paddingBottom: spacing.sm,
         },
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
       }}

@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '@/theme/colors';
+import { spacing } from '@/theme/tokens';
 
 export function Screen({ children }: PropsWithChildren) {
   return (
@@ -20,5 +21,5 @@ export function Screen({ children }: PropsWithChildren) {
 
 const styles = StyleSheet.create({
   safe: { backgroundColor: colors.background, flex: 1 },
-  content: { paddingBottom: 30, paddingHorizontal: 22, paddingTop: 18 },
+  content: { paddingBottom: spacing.screenBottom, paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop },
 });

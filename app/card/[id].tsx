@@ -8,7 +8,7 @@ import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { StateView } from '@/components/ui/StateView';
 import { useDatabase } from '@/database/DatabaseProvider';
-import { deleteLearningCard, getLearningCardById } from '@/database/learningCardRepository';
+import { deleteLearningCard, getLearningCardById, setLearningCardFavorite } from '@/database/learningCardRepository';
 import { useCaregiverPreferences } from '@/hooks/useCaregiverPreferences';
 import { deleteLearningCardImage } from '@/services/learningCardImages';
 import { colors } from '@/theme/colors';
@@ -23,6 +23,7 @@ export default function LearningCardDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [savingFavorite, setSavingFavorite] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -72,6 +73,23 @@ export default function LearningCardDetailScreen() {
     }
   }
 
+  async function toggleFavorite() {
+    if (!card || savingFavorite) return;
+    setSavingFavorite(true);
+    setError(null);
+    try {
+      const favorite = card.is_favorite !== 1;
+      if (!await setLearningCardFavorite(database, card.id, favorite)) {
+        throw new Error('This learning card no longer exists.');
+      }
+      setCard({ ...card, is_favorite: Number(favorite) });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The favorite could not be saved.');
+    } finally {
+      setSavingFavorite(false);
+    }
+  }
+
   function confirmDelete() {
     Alert.alert('Delete this card?', `“${card?.label ?? 'This learning card'}” will be removed from this device.`, [
       { text: 'Cancel', style: 'cancel' },
@@ -109,7 +127,19 @@ export default function LearningCardDetailScreen() {
               <ScreenHeader title={card.label} />
               {card.description ? <Text style={styles.description}>{card.description}</Text> : null}
               {card.learning_phrase ? <Text style={styles.learningPhrase}>{card.learning_phrase}</Text> : null}
+              {card.last_practiced_at ? (
+                <Text style={styles.lastPracticed}>
+                  Last explored {new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(card.last_practiced_at))}
+                </Text>
+              ) : null}
             </View>
+            <AppButton
+              label={savingFavorite ? 'Saving…' : card.is_favorite === 1 ? 'Remove from favorites' : 'Add to favorites'}
+              variant="secondary"
+              disabled={savingFavorite}
+              onPress={() => void toggleFavorite()}
+              accessibilityHint="Saves this card as a favorite on this device"
+            />
             <View style={styles.speechButton}>
               <SpeechButton
                 text={card.label}
@@ -162,5 +192,6 @@ const styles = StyleSheet.create({
   category: { color: colors.tealDark, fontSize: 13, fontWeight: '700', marginBottom: 5, textTransform: 'uppercase' },
   description: { color: colors.secondaryInk, fontSize: 16, lineHeight: 24, marginTop: -10, marginBottom: 20 },
   learningPhrase: { color: colors.ink, fontSize: 17, fontWeight: '600', lineHeight: 24, marginBottom: 16 },
+  lastPracticed: { color: colors.muted, fontSize: 13, marginBottom: 16 },
   deleteButton: { marginTop: 10, marginBottom: 18 },
 });

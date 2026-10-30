@@ -64,6 +64,7 @@ export default function CaregiverDashboardScreen() {
           <>
             <View style={styles.statsGrid}>
               <StatCard value={data.cardCount} label="Learning cards" />
+              <StatCard value={data.favoriteCount} label="Favorite cards" />
               <StatCard value={data.categoryCount} label="Categories" />
               <StatCard value={data.collections.length} label="Collections" />
               <StatCard value={data.sessionsThisWeek} label="Sessions · last 7 days" />

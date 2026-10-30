@@ -20,7 +20,7 @@ This is a formative usability pilot for the current offline prototype, not a cli
 5. **Explore (1 min):** Start Card Explorer from the collection, play speech, and navigate between cards.
 6. **Listen & Find (1 min):** Start a collection activity and explain that it has no timer; skip/stop whenever the participant wishes.
 7. **Caregiver view (1 min):** Open the dashboard and explain that counts are local summaries, not a measure of ability or progress.
-8. **Close (1 min):** Invite feedback, remind the caregiver where Settings and activity-history clearing are, and offer to remove the pilot's cards/photos from the device.
+8. **Close (1 min):** Invite feedback, remind the caregiver where Settings and activity-history clearing are, and show the explicitly confirmed option to delete pilot cards, photos, collections, and activity summaries from the device.
 
 If the prototype, permission prompt, or displayed data differs from this walkthrough, pause and record the mismatch rather than improvising a claim.
 
@@ -51,6 +51,6 @@ Do not ask the child to demonstrate a skill, compare performance, or complete a 
 ## After the session
 
 - Do not retain pilot cards, images, or session summaries unless the caregiver has explicitly agreed to that use.
-- Clear activity history in Settings. For a complete reset, remove the app's local data or uninstall only with the caregiver's agreement; this is not forensic secure erasure.
+- Clear activity history or use Settings' confirmed delete-all learning data action with caregiver agreement. This is not forensic secure erasure.
 - Store feedback without identifiers in an access-controlled location approved by the pilot organizer. Do not place participant data in source control, issue trackers, or analytics.
 - Triage privacy, safety, data-loss, and accessibility concerns before cosmetic requests. Escalate suspected exposure or unexpected transmission immediately and stop further pilot use until reviewed.

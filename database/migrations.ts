@@ -94,6 +94,18 @@ export const migrations: readonly Migration[] = [
         ON activity_sessions (collection_id, started_at DESC);
     `,
   },
+  {
+    version: 6,
+    sql: `
+      ALTER TABLE learning_cards ADD COLUMN is_favorite INTEGER NOT NULL DEFAULT 0
+        CHECK (is_favorite IN (0, 1));
+      ALTER TABLE learning_cards ADD COLUMN last_practiced_at TEXT;
+      CREATE INDEX IF NOT EXISTS learning_cards_last_practiced_idx
+        ON learning_cards (last_practiced_at DESC);
+      CREATE INDEX IF NOT EXISTS learning_cards_favorites_idx
+        ON learning_cards (is_favorite, created_at DESC);
+    `,
+  },
 ];
 
 export const currentSchemaVersion = migrations[migrations.length - 1]?.version ?? 0;

@@ -8,6 +8,8 @@ Last reviewed: 2026-10-18
 - Recognition is a deterministic local mock that returns a generic example; it does not inspect or transmit the selected photo. Live recognition remains unavailable even if a caller supplies a consent flag.
 - Caregiver approval is required before a reviewed suggestion can be saved as a learning card.
 - Card metadata, collection membership, preferences, and aggregate activity summaries use local SQLite. Chosen photos are copied to the app's document directory. Repository writes use bound parameters and validate user-entered fields.
+- Favorites and last-practiced timestamps are local card metadata. They do not retain individual activity answers.
+- Settings can reset preferences without removing cards, clear session summaries, or delete all cards, app-managed photos, collections, and activity summaries after explicit caregiver confirmation. Preference records are retained during the full learning-data deletion.
 - Expo Image Picker access is user initiated. App copy explains that the selected photo is stored locally and not sent to an AI provider.
 - The app does not implement application-level encryption, account sync, data export, remote backup controls, or secure deletion. App data and photos may be included in operating-system-managed device backups depending on device settings. Uninstalling the app may remove its local data.
 - No child profile, health record, voice recording, or individual incorrect-answer history is collected. Activity history does retain activity type, collection name when available, timestamps, completion state, and aggregate counts.
@@ -21,6 +23,7 @@ Last reviewed: 2026-10-18
 - [x] Migrations are additive, ordered, and executed transactionally; future schema versions are rejected without destructive fallback.
 - [x] Foreign-key enforcement is enabled on the SQLite connection for collection membership cleanup.
 - [x] Photos are stored under the app document directory; deletion only removes files under Seelia's managed image directory.
+- [x] Full local learning-data deletion is explicit, transactional for SQLite records, and reports photo cleanup failures without deleting caregiver preferences.
 - [x] App privacy copy describes local processing and simulated recognition.
 - [ ] Native SQLite migration, rollback, and cascade behavior have not been verified on physical iOS or Android devices.
 - [ ] Device backup/restore behavior, filesystem cleanup under low-storage conditions, and platform permission prompts require device testing.

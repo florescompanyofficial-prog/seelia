@@ -9,6 +9,8 @@ import {
   getLearningCardById,
   getLearningCards,
   getRecentLearningCards,
+  markLearningCardPracticed,
+  setLearningCardFavorite,
   updateLearningCard,
 } from '@/database/learningCardRepository';
 import type { LearningCard } from '@/types/learningCard';
@@ -22,6 +24,8 @@ const card: LearningCard = {
   description: null,
   learning_phrase: null,
   image_uri: null,
+  is_favorite: 0,
+  last_practiced_at: null,
   created_at: '2026-01-01T00:00:00.000Z',
   updated_at: '2026-01-01T00:00:00.000Z',
 };
@@ -118,6 +122,18 @@ describe('learning card repository', () => {
       sql: 'DELETE FROM learning_cards WHERE id = ?',
       params: ['test-card-id'],
     });
+  });
+
+  it('stores favorites and practice timestamps using bound card IDs', async () => {
+    const { database, calls } = createDatabase();
+    await expect(setLearningCardFavorite(database, 'test-card-id', true)).resolves.toBe(true);
+    await expect(markLearningCardPracticed(database, 'test-card-id')).resolves.toBe(true);
+
+    expect(calls.run[0]?.sql).toContain('SET is_favorite = ?, updated_at = ? WHERE id = ?');
+    expect(calls.run[0]?.params).toEqual([1, expect.any(String), 'test-card-id']);
+    expect(calls.run[1]?.sql).toContain('SET last_practiced_at = ? WHERE id = ?');
+    expect(calls.run[1]?.params).toEqual([expect.any(String), 'test-card-id']);
+    await expect(setLearningCardFavorite(database, '', true)).rejects.toThrow('Card ID cannot be empty.');
   });
 
   it('counts cards and distinct categories from the database', async () => {

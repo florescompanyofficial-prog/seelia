@@ -10,18 +10,21 @@ import { StateView } from '@/components/ui/StateView';
 import { useDatabase } from '@/database/DatabaseProvider';
 import { finishActivitySession, startActivitySession } from '@/database/activityHistoryRepository';
 import { getCollectionById, getCollectionCards } from '@/database/collectionRepository';
-import { getLearningCards } from '@/database/learningCardRepository';
+import { getLearningCards, markLearningCardPracticed } from '@/database/learningCardRepository';
 import { useCaregiverPreferences } from '@/hooks/useCaregiverPreferences';
 import { evaluateListenFindAnswer, generateListenFindQuestion, type ListenFindQuestion } from '@/services/listenFindGame';
 import { colors } from '@/theme/colors';
+import { filterLearningCards } from '@/services/learningCardFilters';
 import type { LearningCard } from '@/types/learningCard';
 
 const ROUND_COUNT = 5;
 
 export default function ListenFindScreen() {
   const database = useDatabase();
-  const { collectionId: collectionParam } = useLocalSearchParams<{ collectionId?: string }>();
+  const { collectionId: collectionParam, favoritesOnly: favoritesParam, category: categoryParam } = useLocalSearchParams<{ collectionId?: string; favoritesOnly?: string; category?: string }>();
   const collectionId = typeof collectionParam === 'string' ? collectionParam : null;
+  const favoritesOnly = favoritesParam === '1';
+  const category = typeof categoryParam === 'string' ? categoryParam : null;
   const { preferences, loading: preferencesLoading } = useCaregiverPreferences();
   const [cards, setCards] = useState<LearningCard[]>([]);
   const [question, setQuestion] = useState<ListenFindQuestion | null>(null);
@@ -49,9 +52,10 @@ export default function ListenFindScreen() {
           if (!collection) throw new Error('This collection is no longer available.');
           setCollectionName(collection.name);
         }
-        const savedCards = collectionId
+        const allCards = collectionId
           ? await getCollectionCards(database, collectionId)
           : await getLearningCards(database);
+        const savedCards = filterLearningCards(allCards, '', category, favoritesOnly);
         if (cancelled) return;
         setCards(savedCards);
         if (savedCards.length >= 2) {
@@ -91,7 +95,7 @@ export default function ListenFindScreen() {
         });
       }
     };
-  }, [collectionId, database, preferences.choiceCount, preferences.simplifiedLearningMode, preferencesLoading]);
+  }, [category, collectionId, database, favoritesOnly, preferences.choiceCount, preferences.simplifiedLearningMode, preferencesLoading]);
 
   async function finalize(completed: boolean) {
     const id = sessionId.current;
@@ -153,6 +157,15 @@ export default function ListenFindScreen() {
   const target = question?.target;
   const needsTextFallback = (card: LearningCard) => !card.image_uri || preferences.showCardText;
 
+  useEffect(() => {
+    if (!target) return;
+    let cancelled = false;
+    markLearningCardPracticed(database, target.id).catch((cause: unknown) => {
+      if (!cancelled) setError(cause instanceof Error ? cause.message : 'The card practice time could not be saved.');
+    });
+    return () => { cancelled = true; };
+  }, [database, target]);
+
   return (
     <>
       <Stack.Screen options={{ title: collectionName ? `${collectionName}: Listen & Find` : 'Listen & Find' }} />
@@ -170,8 +183,8 @@ export default function ListenFindScreen() {
         ) : cards.length < 2 ? (
           <StateView
             kind="empty"
-            title="Add a few cards first"
-            description={collectionId ? 'This collection needs at least two cards to offer a choice.' : 'Listen & Find needs at least two learning cards to offer a choice.'}
+            title={favoritesOnly ? 'Choose a few favorites first' : 'Add a few cards first'}
+            description={collectionId ? 'This collection needs at least two cards to offer a choice.' : favoritesOnly ? 'Listen & Find needs at least two favorite cards. Add favorites from card details.' : 'Listen & Find needs at least two learning cards to offer a choice.'}
             actionLabel={collectionId ? 'Back to collection' : 'Open library'}
             onAction={() => collectionId ? router.back() : router.replace('/library')}
           />

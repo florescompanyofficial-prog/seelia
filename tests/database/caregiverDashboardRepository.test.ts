@@ -18,6 +18,7 @@ describe('caregiver dashboard repository', () => {
           return { completed_activities: 4, total_sessions: 6, cards_explored: 8 } as T;
         }
         if (sql.includes('COUNT(DISTINCT category)')) return { count: 3 } as T;
+        if (sql.includes('is_favorite')) return { count: 2 } as T;
         if (sql.includes('started_at >=')) return { count: 2 } as T;
         return { count: 5 } as T;
       },
@@ -29,6 +30,7 @@ describe('caregiver dashboard repository', () => {
     expect(result).toMatchObject({
       cardCount: 5,
       categoryCount: 3,
+      favoriteCount: 2,
       collections: [],
       recentCards: [],
       sessionsThisWeek: 2,

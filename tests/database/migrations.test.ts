@@ -43,7 +43,9 @@ describe('database migrations', () => {
     expect(statements[8]).toContain('REFERENCES learning_cards(id) ON DELETE CASCADE');
     expect(statements[8]).toContain('PRIMARY KEY (collection_id, card_id)');
     expect(statements[8]).toContain('ALTER TABLE activity_sessions ADD COLUMN collection_id TEXT');
-    expect(statements[9]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
+    expect(statements[10]).toContain('ADD COLUMN is_favorite INTEGER NOT NULL DEFAULT 0');
+    expect(statements[10]).toContain('ADD COLUMN last_practiced_at TEXT');
+    expect(statements[11]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
   });
 
   it('does not rerun a migration already recorded by the database', async () => {
@@ -64,7 +66,8 @@ describe('database migrations', () => {
     expect(statements[2]).toContain('ALTER TABLE learning_cards ADD COLUMN learning_phrase TEXT');
     expect(statements[4]).toContain('ALTER TABLE caregiver_preferences ADD COLUMN onboarding_completed');
     expect(statements[6]).toContain('CREATE TABLE IF NOT EXISTS learning_collections');
-    expect(statements[7]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
+    expect(statements[8]).toContain('ADD COLUMN is_favorite INTEGER NOT NULL DEFAULT 0');
+    expect(statements[9]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
   });
 
   it('upgrades v2 by adding the optional learning phrase without rewriting card data', async () => {
@@ -75,7 +78,8 @@ describe('database migrations', () => {
     expect(statements[0]).not.toMatch(/DROP TABLE|UPDATE learning_cards/i);
     expect(statements[2]).toContain('ALTER TABLE caregiver_preferences ADD COLUMN onboarding_completed');
     expect(statements[4]).toContain('CREATE TABLE IF NOT EXISTS learning_collections');
-    expect(statements[5]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
+    expect(statements[6]).toContain('ADD COLUMN is_favorite INTEGER NOT NULL DEFAULT 0');
+    expect(statements[7]).toBe(`PRAGMA user_version = ${currentSchemaVersion};`);
   });
 
   it('rejects a database created by a newer app version', async () => {

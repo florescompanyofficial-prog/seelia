@@ -12,7 +12,7 @@ export function LearningCardPreview({ card, onPress }: LearningCardPreviewProps)
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={`${card.label}, ${card.category}${card.description ? `, ${card.description}` : ''}`}
+      accessibilityLabel={`${card.label}, ${card.category}${card.is_favorite === 1 ? ', favorite' : ''}${card.description ? `, ${card.description}` : ''}`}
       accessibilityHint={onPress ? 'Opens this learning card' : undefined}
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && onPress ? styles.pressed : undefined]}
@@ -31,7 +31,10 @@ export function LearningCardPreview({ card, onPress }: LearningCardPreviewProps)
           <Text style={styles.description} numberOfLines={2}>{card.description}</Text>
         ) : null}
       </View>
-      <Text style={styles.speakerNote} accessibilityLabel="Spoken audio coming later">Audio{'\n'}soon</Text>
+      <View style={styles.trailing}>
+        {card.is_favorite === 1 ? <Text style={styles.favorite} accessible={false}>♥</Text> : null}
+        <Text style={styles.openNote} accessible={false}>View ›</Text>
+      </View>
     </Pressable>
   );
 }
@@ -45,6 +48,8 @@ const styles = StyleSheet.create({
   label: { color: colors.ink, fontSize: 15, fontWeight: '700' },
   category: { color: colors.tealDark, fontSize: 12, fontWeight: '600', marginTop: 3 },
   description: { color: colors.secondaryInk, fontSize: 12, lineHeight: 17, marginTop: 3 },
-  speakerNote: { color: colors.muted, fontSize: 10, fontWeight: '600', lineHeight: 14, marginLeft: 4, textAlign: 'center' },
+  openNote: { color: colors.lavenderDark, fontSize: 12, fontWeight: '700', marginLeft: 4, textAlign: 'center' },
+  trailing: { alignItems: 'center', gap: 5 },
+  favorite: { color: colors.lavenderDark, fontSize: 15 },
   pressed: { opacity: 0.8 },
 });

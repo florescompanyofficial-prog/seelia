@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { radii, spacing, typography } from '@/theme/tokens';
 
 interface InfoNoticeProps {
   title: string;
@@ -20,9 +21,9 @@ export function InfoNotice({ title, body }: InfoNoticeProps) {
 }
 
 const styles = StyleSheet.create({
-  notice: { backgroundColor: colors.skyPale, borderRadius: 18, flexDirection: 'row', gap: 12, marginBottom: 20, padding: 16 },
+  notice: { backgroundColor: colors.skyPale, borderRadius: radii.card, flexDirection: 'row', gap: spacing.md, marginBottom: spacing.xl, padding: spacing.lg },
   indicator: { backgroundColor: colors.sky, borderRadius: 3, width: 4 },
   copy: { flex: 1 },
-  title: { color: colors.ink, fontSize: 14, fontWeight: '700', marginBottom: 5 },
-  body: { color: colors.secondaryInk, fontSize: 13, lineHeight: 19 },
+  title: { color: colors.ink, fontSize: typography.button, fontWeight: '700', marginBottom: 5 },
+  body: { color: colors.secondaryInk, fontSize: typography.caption, lineHeight: 19 },
 });

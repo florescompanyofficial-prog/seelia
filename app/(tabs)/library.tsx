@@ -12,10 +12,12 @@ import { colors } from '@/theme/colors';
 import { filterLearningCards } from '@/services/learningCardFilters';
 
 export default function LibraryScreen() {
-  const { category: requestedCategory } = useLocalSearchParams<{ category?: string }>();
+  const { category: requestedCategory, favoritesOnly: requestedFavorites } = useLocalSearchParams<{ category?: string; favoritesOnly?: string }>();
   const { cards, loading, error, refresh } = useLearningCards();
   const [query, setQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'recent' | 'name' | 'last_practiced'>('recent');
   const [manuallySelectedCategory, setManuallySelectedCategory] = useState<string | null | undefined>(undefined);
+  const favoritesOnly = requestedFavorites === '1';
 
   const categories = useMemo(
     () => [...new Set(cards.map((card) => card.category).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
@@ -27,8 +29,8 @@ export default function LibraryScreen() {
       ? requestedCategory
       : null;
   const filteredCards = useMemo(
-    () => filterLearningCards(cards, query, selectedCategory),
-    [cards, query, selectedCategory],
+    () => filterLearningCards(cards, query, selectedCategory, favoritesOnly, sortBy),
+    [cards, query, selectedCategory, favoritesOnly, sortBy],
   );
 
   const header = (
@@ -39,6 +41,20 @@ export default function LibraryScreen() {
         subtitle="Keep the people, places, and everyday objects your child knows close by."
       />
       <AppButton label="Organize with collections" variant="secondary" onPress={() => router.push('/collections')} />
+      {favoritesOnly || selectedCategory ? (
+        <View style={styles.activityActions}>
+          <AppButton
+            label={favoritesOnly ? 'Explore favorites' : `Explore ${selectedCategory}`}
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/explorer', params: { favoritesOnly: favoritesOnly ? '1' : undefined, category: selectedCategory ?? undefined } })}
+          />
+          <AppButton
+            label={favoritesOnly ? 'Listen & Find favorites' : `Listen & Find ${selectedCategory}`}
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/activity/listen-find', params: { favoritesOnly: favoritesOnly ? '1' : undefined, category: selectedCategory ?? undefined } })}
+          />
+        </View>
+      ) : null}
       <View style={styles.createCard}>
         <View style={styles.createIntro}>
           <View style={styles.plusMark} accessible={false}>
@@ -80,6 +96,10 @@ export default function LibraryScreen() {
           </Pressable>
         ) : null}
       </View>
+      <View style={styles.filterRow}>
+        <CategoryFilter label="All cards" selected={!favoritesOnly} onPress={() => router.replace('/library')} />
+        <CategoryFilter label="Favorites" selected={favoritesOnly} onPress={() => router.replace({ pathname: '/library', params: { favoritesOnly: '1' } })} />
+      </View>
       {categories.length > 0 ? (
         <FlatList
           horizontal
@@ -104,6 +124,27 @@ export default function LibraryScreen() {
           accessibilityLabel="Filter cards by category"
         />
       ) : null}
+      <View style={styles.sortRow}>
+        <Text style={styles.sortLabel}>Sort:</Text>
+        {([
+          ['recent', 'Recently added'],
+          ['name', 'Name'],
+          ['last_practiced', 'Last explored'],
+        ] as const).map(([value, label]) => (
+          <Pressable
+            key={value}
+            accessibilityRole="button"
+            accessibilityState={{ selected: sortBy === value }}
+            onPress={() => setSortBy(value)}
+            style={[styles.sortOption, sortBy === value && styles.sortOptionSelected]}
+          >
+            <Text style={[styles.sortText, sortBy === value && styles.sortTextSelected]}>{label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={styles.resultCount} accessibilityLiveRegion="polite">
+        {filteredCards.length} {filteredCards.length === 1 ? 'card' : 'cards'}
+      </Text>
       {error ? (
         <StateView
           kind="error"
@@ -140,11 +181,12 @@ export default function LibraryScreen() {
               <StateView
                 kind="empty"
                 title="No matching cards"
-                description="Try another word or choose a different category."
+                description={favoritesOnly ? 'Add favorites from card details or clear the current filters.' : 'Try another word or choose a different category.'}
                 actionLabel="Clear filters"
                 onAction={() => {
                   setQuery('');
                   setManuallySelectedCategory(null);
+                  if (favoritesOnly) router.replace('/library');
                 }}
               />
             )
@@ -177,7 +219,7 @@ function CategoryFilter({ label, selected, onPress }: CategoryFilterProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${label} category`}
+      accessibilityLabel={`${label} filter`}
       accessibilityState={{ selected }}
       onPress={onPress}
       style={[styles.chip, selected && styles.chipSelected]}
@@ -203,7 +245,16 @@ const styles = StyleSheet.create({
   clearButton: { justifyContent: 'center', minHeight: 44, paddingHorizontal: 6 },
   clearText: { color: colors.lavenderDark, fontSize: 13, fontWeight: '600' },
   categoryRow: { gap: 8, paddingBottom: 18 },
-  chip: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 18, borderWidth: 1, justifyContent: 'center', minHeight: 38, paddingHorizontal: 14 },
+  filterRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
+  sortRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 3 },
+  sortLabel: { color: colors.secondaryInk, fontSize: 13, fontWeight: '600' },
+  sortOption: { borderColor: colors.border, borderRadius: 12, borderWidth: 1, justifyContent: 'center', minHeight: 40, paddingHorizontal: 10 },
+  sortOptionSelected: { backgroundColor: colors.lavenderPale, borderColor: colors.lavender },
+  sortText: { color: colors.secondaryInk, fontSize: 12 },
+  sortTextSelected: { color: colors.lavenderDark, fontWeight: '700' },
+  resultCount: { color: colors.muted, fontSize: 12, marginBottom: 10, marginTop: 6 },
+  activityActions: { gap: 8, marginBottom: 12 },
+  chip: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 18, borderWidth: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 14 },
   chipSelected: { backgroundColor: colors.lavender, borderColor: colors.lavender },
   chipText: { color: colors.secondaryInk, fontSize: 13, fontWeight: '600' },
   chipTextSelected: { color: colors.white },
