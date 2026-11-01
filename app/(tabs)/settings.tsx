@@ -167,6 +167,7 @@ export default function SettingsScreen() {
       <View style={styles.panel}>
         <Text style={styles.controlTitle}>Available device voice language</Text>
         <Text style={styles.helper}>Voice availability depends on your device and installed speech voices.</Text>
+        <Text style={styles.helper}>Spoken labels are passed to the device&apos;s speech engine. Check its privacy and offline settings before using sensitive labels.</Text>
         {voiceError ? <Text style={styles.errorText} accessibilityRole="alert">{voiceError}</Text> : null}
         {speechLanguages.length === 0 && !voiceError ? (
           <Text style={styles.helper}>No installed voice languages were reported. The device may still provide a default voice.</Text>

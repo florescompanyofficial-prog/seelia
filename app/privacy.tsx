@@ -33,6 +33,10 @@ export default function PrivacyInformationScreen() {
           body="Seelia records activity type, time, completion, and aggregate counts. Listen & Find does not store individual wrong answers. Clearing activity history does not remove cards or photos."
         />
         <InfoNotice
+          title="Device speech"
+          body="When you ask Seelia to speak a label, it passes that text to the device's installed speech engine. Voice processing and offline availability depend on the operating system, selected voice, and device settings; Seelia cannot control whether a system speech provider uses network services."
+        />
+        <InfoNotice
           title="No account or tracking"
           body="This app does not require an account and does not include advertising or analytics trackers. It does not collect child profiles or health information."
         />

@@ -9,10 +9,12 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.seelia.learning"
+      "bundleIdentifier": "com.seelia.learning",
+      "buildNumber": "1"
     },
     "android": {
       "package": "com.seelia.learning",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#EEEAFE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -23,7 +25,7 @@
     },
     "web": {
       "bundler": "metro",
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
